@@ -134,6 +134,7 @@
             return db.articleShares.some(s => s.articleId === art.id && s.recipientUserId === user.id && s.status === "Active");
         });
 
+        const targetLabel = { Article: "کل مقاله", Section: "بخش مقاله", Summary: "خلاصه", Note: "یادداشت" };
         comEl.innerHTML = visibleComments.length === 0
             ? `<p class="text-xs text-ink/60">نظری برای نمایش وجود ندارد.</p>`
             : visibleComments.map(c => {
@@ -143,13 +144,44 @@
                     <div class="rounded-2xl border border-ink/10 bg-paper/50 p-3 text-xs space-y-1">
                         <div class="flex items-center justify-between text-[11px] text-ink/60">
                             <span><strong>${PajuviaUI.escapeHtml(author ? author.fullName : c.authorUserId)}</strong> · ${PajuviaUI.escapeHtml(art ? art.title : "")}</span>
-                            <span>${c.isStructuredFeedback ? "بازخورد ساختاریافته" : "نظر"} · ${PajuviaUI.formatFaDate(c.createdAt)}</span>
+                            <span>${targetLabel[c.targetType] || c.targetType} · ${c.isStructuredFeedback ? "بازخورد ساختاریافته" : "نظر"} · ${PajuviaUI.formatFaDate(c.createdAt)}</span>
                         </div>
-                        ${c.sectionReference ? `<p class="text-[11px] text-plum font-medium">بخش: ${PajuviaUI.escapeHtml(c.sectionReference)}</p>` : ""}
+                        ${c.sectionReference ? `<p class="text-[11px] text-plum font-medium">مرجع: ${PajuviaUI.escapeHtml(c.sectionReference)}</p>` : ""}
                         <p class="text-ink/85 leading-relaxed">${PajuviaUI.escapeHtml(c.body)}</p>
                     </div>
                 `;
             }).join("");
+
+        function populateCommentTargetItems() {
+            const artId = comArtSel.value;
+            const tType = document.getElementById("com-target-type").value;
+            const wrap = document.getElementById("com-target-item-wrap");
+            const itemSel = document.getElementById("com-target-item");
+            if (tType !== "Summary" && tType !== "Note") {
+                wrap.classList.add("hidden");
+                itemSel.innerHTML = "";
+                return;
+            }
+            wrap.classList.remove("hidden");
+            const activeShare = db.articleShares.find(s =>
+                s.articleId === artId && s.recipientUserId === user.id && s.status === "Active"
+            );
+            const list = (tType === "Summary" ? db.summaries : db.notes).filter(x =>
+                x.articleId === artId && (
+                    x.authorUserId === user.id ||
+                    (activeShare && db.sharedContentPermissions.some(p =>
+                        p.articleShareId === activeShare.id && p.contentType === tType && p.contentId === x.id && p.isAllowed
+                    ))
+                )
+            );
+            itemSel.innerHTML = list.length
+                ? list.map(x => `<option value="${x.id}">${PajuviaUI.escapeHtml(x.title)}</option>`).join("")
+                : `<option value="">مورد مجازی یافت نشد</option>`;
+        }
+
+        comArtSel.onchange = populateCommentTargetItems;
+        document.getElementById("com-target-type").onchange = populateCommentTargetItems;
+        populateCommentTargetItems();
 
         // Bind permission toggles & revoke buttons
         outEl.querySelectorAll("[data-perm-share]").forEach(chk => {
@@ -194,8 +226,14 @@
 
         document.getElementById("comment-form").addEventListener("submit", e => {
             e.preventDefault();
+            const targetType = document.getElementById("com-target-type").value;
+            const targetId = (targetType === "Summary" || targetType === "Note")
+                ? document.getElementById("com-target-item").value
+                : document.getElementById("com-article").value;
             const res = PajuviaStore.addComment({
                 articleId: document.getElementById("com-article").value,
+                targetType,
+                targetId,
                 sectionReference: document.getElementById("com-section").value,
                 body: document.getElementById("com-body").value,
                 isStructuredFeedback: document.getElementById("com-structured").checked

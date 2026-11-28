@@ -140,15 +140,36 @@
             document.getElementById("reader-bookmark-section").value = ua.lastSectionHeading || "";
         }
 
-        // Annotations belonging to current user (BR-35: private by default)
+        // Annotations: own private annotations (BR-35) + explicitly shared annotations (FR-30 / FR-31)
         const myAllAnns = user
-            ? db.textAnnotations.filter(a => a.articleId === art.id && a.authorUserId === user.id)
+            ? db.textAnnotations
+                .filter(a => a.articleId === art.id && a.authorUserId === user.id)
+                .map(a => ({ ...a, _isSharedReadOnly: false }))
             : [];
 
+        const sharedAnns = [];
+        if (user) {
+            const activeIncoming = db.articleShares.filter(s =>
+                s.articleId === art.id && s.recipientUserId === user.id && s.status === "Active"
+            );
+            activeIncoming.forEach(s => {
+                const owner = db.users.find(u => u.id === s.ownerUserId);
+                db.sharedContentPermissions
+                    .filter(p => p.articleShareId === s.id && p.contentType === "TextAnnotation" && p.isAllowed)
+                    .forEach(p => {
+                        const ann = db.textAnnotations.find(a => a.id === p.contentId && a.articleId === art.id);
+                        if (ann && !myAllAnns.some(m => m.id === ann.id) && !sharedAnns.some(sh => sh.id === ann.id)) {
+                            sharedAnns.push({ ...ann, _isSharedReadOnly: true, _ownerName: owner ? owner.fullName : s.ownerUserId });
+                        }
+                    });
+            });
+        }
+
+        const visibleAnns = [...myAllAnns, ...sharedAnns];
         const matchedAnns = [];
         const unresolvedAnns = [];
 
-        myAllAnns.forEach(ann => {
+        visibleAnns.forEach(ann => {
             if (!currentFile) return;
             if (ann.articleFileId === currentFile.id) {
                 matchedAnns.push(ann);
@@ -221,17 +242,19 @@
         } else {
             const typeLabel = { Highlight: "هایلایت", Underline: "زیرخط", TextNote: "یادداشت متنی" };
             annList.innerHTML = matchedAnns.map(a => `
-                <div class="rounded-2xl border border-ink/10 bg-paper/50 p-3.5 space-y-2 text-xs">
+                <div class="rounded-2xl border ${a._isSharedReadOnly ? "border-sky-deep bg-sky/35" : "border-ink/10 bg-paper/50"} p-3.5 space-y-2 text-xs">
                     <div class="flex items-center justify-between text-[11px] text-ink/60">
                         <span class="font-semibold text-ink">${typeLabel[a.type] || a.type} · صفحه ${a.pageNumber}</span>
-                        <span>نسخه ${a.fileVersionNumber}</span>
+                        <span>${a._isSharedReadOnly ? `اشتراکی (${PajuviaUI.escapeHtml(a._ownerName)})` : `نسخه ${a.fileVersionNumber}`}</span>
                     </div>
                     <p class="text-ink/80 leading-relaxed bg-white rounded-xl p-2 border border-ink/10">«${PajuviaUI.escapeHtml(a.selectedText)}»</p>
                     ${a.type === "TextNote" ? `<p class="text-ink font-medium">${PajuviaUI.escapeHtml(a.noteText || "")}</p>` : ""}
-                    <div class="flex items-center justify-end gap-2 pt-1">
-                        ${a.type === "TextNote" ? `<button type="button" data-edit-ann="${a.id}" class="text-[11px] underline text-ink/75 hover:text-ink cursor-pointer">ویرایش یادداشت</button>` : ""}
-                        <button type="button" data-del-ann="${a.id}" class="text-[11px] underline text-red-700 hover:text-red-900 cursor-pointer">حذف</button>
-                    </div>
+                    ${a._isSharedReadOnly ? "" : `
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            ${a.type === "TextNote" ? `<button type="button" data-edit-ann="${a.id}" class="text-[11px] underline text-ink/75 hover:text-ink cursor-pointer">ویرایش یادداشت</button>` : ""}
+                            <button type="button" data-del-ann="${a.id}" class="text-[11px] underline text-red-700 hover:text-red-900 cursor-pointer">حذف</button>
+                        </div>
+                    `}
                 </div>
             `).join("");
 

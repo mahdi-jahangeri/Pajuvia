@@ -31,6 +31,16 @@
         const root = document.getElementById("article-form-root");
         articleId = root.getAttribute("data-article-id") || new URLSearchParams(location.search).get("id") || "";
 
+        const user = PajuviaStore.getCurrentUser();
+        const fb = document.getElementById("art-form-feedback");
+        if (!articleId && user && user.role === "Admin") {
+            fb.className = "rounded-2xl border border-amber-700/25 bg-gold/65 p-3.5 text-xs text-ink";
+            fb.textContent = "توجه (جدول نقش‌های فاز اول): ثبت مقاله جدید فقط در نقش پژوهشگر مجاز است؛ در نقش مدیر تنها ویرایش یا بازیابی مقالات موجود امکان‌پذیر است.";
+            fb.classList.remove("hidden");
+        } else if (fb) {
+            fb.classList.add("hidden");
+        }
+
         const catSel = document.getElementById("art-category");
         catSel.innerHTML = db.categories.map(c => `<option value="${c.id}">${PajuviaUI.escapeHtml(c.name)}</option>`).join("");
 

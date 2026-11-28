@@ -189,6 +189,10 @@
                 return;
             }
             populateHeaderControls();
+            if (!res.user && !location.pathname.toLowerCase().startsWith("/account")) {
+                location.replace("/Account/Auth");
+                return;
+            }
             showToast(res.user ? `کاربر فعال تغییر کرد: ${res.user.fullName}` : "از حساب کاربری خارج شدید.", "info");
             document.dispatchEvent(new CustomEvent("pajuvia:userChanged", { detail: res.user }));
         };
@@ -204,8 +208,12 @@
                 el.addEventListener("click", async () => {
                     await PajuviaStore.resetDemoData();
                     populateHeaderControls();
-                    showToast("داده‌های نمونه JSON به حالت اولیه بازنشانی شدند.", "success");
-                    document.dispatchEvent(new CustomEvent("pajuvia:dataReset"));
+                    showToast("داده‌های نمونه JSON بازنشانی شدند؛ لطفاً وارد حساب کاربری شوید.", "success");
+                    if (!location.pathname.toLowerCase().startsWith("/account")) {
+                        setTimeout(() => location.replace("/Account/Auth"), 400);
+                    } else {
+                        document.dispatchEvent(new CustomEvent("pajuvia:dataReset"));
+                    }
                 });
             }
         });
@@ -241,14 +249,25 @@
         URL.revokeObjectURL(url);
     }
 
-    async function bootPage(onReady) {
+    async function bootPage(onReady, options = {}) {
+        const allowGuest = Boolean(options.allowGuest);
         setupHeaderBehavior();
         observeReveals();
         try {
             await PajuviaStore.init();
             populateHeaderControls();
+            const currentUser = PajuviaStore.getCurrentUser();
+            if (!allowGuest && !currentUser) {
+                sessionStorage.setItem("pajuvia_return_url", location.pathname + location.search);
+                location.replace("/Account/Auth");
+                return;
+            }
             if (typeof onReady === "function") onReady(PajuviaStore.getState());
             document.addEventListener("pajuvia:userChanged", () => {
+                if (!allowGuest && !PajuviaStore.getCurrentUser()) {
+                    location.replace("/Account/Auth");
+                    return;
+                }
                 if (typeof onReady === "function") onReady(PajuviaStore.getState());
             });
             document.addEventListener("pajuvia:dataReset", () => {

@@ -36,14 +36,16 @@
             });
         }
 
-        // Evidence list
+        // Evidence list — strictly scoped to active researcher's evaluation (BR-04 / privacy)
         const evListEl = document.getElementById("evidence-list");
         const relLabel = { Supporting: "مؤید", Limitation: "محدودیت", Contradicting: "متعارض" };
         const relClass = { Supporting: "bg-sage", Limitation: "bg-gold", Contradicting: "bg-terracotta/25" };
-        const evItems = db.evidenceAnnotations.filter(ev => ev.articleId === selectedArtId);
+        const evItems = existingEval
+            ? db.evidenceAnnotations.filter(ev => ev.evaluationId === existingEval.id)
+            : [];
 
         evListEl.innerHTML = evItems.length === 0
-            ? `<p class="text-xs text-ink/60">شاهد ثبت‌شده‌ای برای این مقاله وجود ندارد.</p>`
+            ? `<p class="text-xs text-ink/60">شاهد ثبت‌شده‌ای توسط شما برای این مقاله وجود ندارد.</p>`
             : evItems.map(ev => `
                 <div class="rounded-2xl bg-white border border-ink/10 p-3 text-xs space-y-1">
                     <div class="flex items-center justify-between text-[11px]">
@@ -54,14 +56,43 @@
                 </div>
             `).join("");
 
-        // Comparison checkboxes
+        // Comparison checkboxes + dynamic per-article inputs
         const chkBox = document.getElementById("cmp-article-checkboxes");
+        const prevChecked = new Set([...document.querySelectorAll('input[name="cmp-art"]:checked')].map(c => c.value));
         chkBox.innerHTML = activeArticles.map(a => `
             <label class="flex items-center gap-2 rounded-xl bg-white border border-ink/10 px-3 py-2 cursor-pointer">
-                <input type="checkbox" name="cmp-art" value="${a.id}" />
+                <input type="checkbox" name="cmp-art" value="${a.id}" ${prevChecked.has(a.id) ? "checked" : ""} />
                 <span class="truncate">${PajuviaUI.escapeHtml(a.title)}</span>
             </label>
         `).join("");
+
+        function renderPerArticleComparisonInputs() {
+            const perEl = document.getElementById("cmp-per-article-inputs");
+            const checkedIds = [...document.querySelectorAll('input[name="cmp-art"]:checked')].map(c => c.value);
+            if (checkedIds.length === 0) {
+                perEl.innerHTML = "";
+                return;
+            }
+            perEl.innerHTML = checkedIds.map(id => {
+                const art = activeArticles.find(a => a.id === id);
+                const ev = user ? db.evaluations.find(x => x.articleId === id && x.evaluatorUserId === user.id) : null;
+                return `
+                    <div class="rounded-2xl bg-white border border-ink/10 p-3.5 space-y-2 text-xs" data-cmp-item-box="${id}">
+                        <p class="font-bold text-ink">${PajuviaUI.escapeHtml(art ? art.title : id)}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                            <input type="text" data-cmp-field="keyFindings" value="${PajuviaUI.escapeHtml(ev?.overallVerdict || "")}" placeholder="یافته‌های کلیدی مقاله..." class="rounded-xl border border-ink/15 bg-paper/40 px-3 py-1.5" />
+                            <input type="text" data-cmp-field="methodologySummary" value="${PajuviaUI.escapeHtml(ev?.methodologyNotes || "")}" placeholder="خلاصه روش‌شناسی..." class="rounded-xl border border-ink/15 bg-paper/40 px-3 py-1.5" />
+                            <input type="text" data-cmp-field="limitations" value="${PajuviaUI.escapeHtml(ev?.sampleNotes || "")}" placeholder="محدودیت‌ها..." class="rounded-xl border border-ink/15 bg-paper/40 px-3 py-1.5" />
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        chkBox.querySelectorAll('input[name="cmp-art"]').forEach(chk => {
+            chk.addEventListener("change", renderPerArticleComparisonInputs);
+        });
+        renderPerArticleComparisonInputs();
 
         // Switcher buttons styling
         document.querySelectorAll("[data-cmp-view]").forEach(btn => {
@@ -71,14 +102,15 @@
                 : "px-3.5 py-1 rounded-full text-ink/75 hover:text-ink cursor-pointer";
         });
 
-        // Render Comparison Projects
+        // Render Comparison Projects owned by active researcher
         const cmpEl = document.getElementById("comparison-projects-container");
-        if (db.comparisonProjects.length === 0) {
-            cmpEl.innerHTML = `<p class="text-xs text-ink/60 text-center py-4">هنوز پروژه مقایسه‌ای ایجاد نشده است.</p>`;
+        const myProjects = user ? db.comparisonProjects.filter(p => p.ownerUserId === user.id) : [];
+        if (myProjects.length === 0) {
+            cmpEl.innerHTML = `<p class="text-xs text-ink/60 text-center py-4">هنوز پروژه مقایسه‌ای توسط شما ایجاد نشده است.</p>`;
             return;
         }
 
-        cmpEl.innerHTML = db.comparisonProjects.map(p => {
+        cmpEl.innerHTML = myProjects.map(p => {
             const items = db.comparisonItems.filter(ci => ci.comparisonProjectId === p.id);
             const itemsView = comparisonViewMode === "table"
                 ? `
@@ -195,14 +227,13 @@
             if (checked.length < 2) {
                 return PajuviaUI.showToast("برای مقایسه حداقل دو مقاله انتخاب کنید.", "warning");
             }
-            const db = PajuviaStore.getState();
             const items = checked.map(id => {
-                const ev = db.evaluations.find(x => x.articleId === id);
+                const box = document.querySelector(`[data-cmp-item-box="${id}"]`);
                 return {
                     articleId: id,
-                    keyFindings: ev?.overallVerdict || "خلاصه یافته از ارزیابی پژوهشگر",
-                    methodologySummary: ev?.methodologyNotes || "بررسی‌شده در پروژه مقایسه",
-                    limitations: ev?.sampleNotes || "ثبت محدودیت‌ها"
+                    keyFindings: box?.querySelector('[data-cmp-field="keyFindings"]')?.value || "",
+                    methodologySummary: box?.querySelector('[data-cmp-field="methodologySummary"]')?.value || "",
+                    limitations: box?.querySelector('[data-cmp-field="limitations"]')?.value || ""
                 };
             });
 

@@ -67,9 +67,24 @@
                             <select id="com-article" class="w-full rounded-2xl border border-ink/15 bg-paper/50 px-3.5 py-2 text-xs sm:text-sm truncate"></select>
                         </div>
                         <div>
-                            <label for="com-section" class="block text-xs font-medium text-ink mb-1">بخش یا موضوع نظر (اختیاری)</label>
-                            <input id="com-section" type="text" placeholder="مثال: روش‌شناسی / خلاصه اجرایی" class="w-full rounded-full border border-ink/15 bg-paper/50 px-3.5 py-2 text-xs sm:text-sm" />
+                            <label for="com-target-type" class="block text-xs font-medium text-ink mb-1">هدف نظر (FR-33 / FR-35)</label>
+                            <select id="com-target-type" class="w-full rounded-2xl border border-ink/15 bg-paper/50 px-3.5 py-2 text-xs sm:text-sm">
+                                <option value="Article">کل مقاله</option>
+                                <option value="Section">بخش مشخص مقاله</option>
+                                <option value="Summary">خلاصه مجاز</option>
+                                <option value="Note">یادداشت مجاز</option>
+                            </select>
                         </div>
+                    </div>
+
+                    <div id="com-target-item-wrap" class="hidden">
+                        <label for="com-target-item" class="block text-xs font-medium text-ink mb-1">انتخاب خلاصه یا یادداشت هدف</label>
+                        <select id="com-target-item" class="w-full rounded-2xl border border-ink/15 bg-paper/50 px-3.5 py-2 text-xs sm:text-sm truncate"></select>
+                    </div>
+
+                    <div>
+                        <label for="com-section" class="block text-xs font-medium text-ink mb-1">بخش یا عنوان مرجع (اختیاری)</label>
+                        <input id="com-section" type="text" placeholder="مثال: روش‌شناسی / خلاصه اجرایی" class="w-full rounded-full border border-ink/15 bg-paper/50 px-3.5 py-2 text-xs sm:text-sm" />
                     </div>
 
                     <div>

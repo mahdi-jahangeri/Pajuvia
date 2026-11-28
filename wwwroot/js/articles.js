@@ -52,7 +52,11 @@
             }
 
             if (tagId !== "all") {
-                const hasTag = db.articleTags.some(at => at.articleId === art.id && at.tagId === tagId);
+                const hasTag = db.articleTags.some(at =>
+                    at.articleId === art.id &&
+                    at.tagId === tagId &&
+                    (!user || at.assignedByUserId === user.id)
+                );
                 if (!hasTag) return false;
             }
 

@@ -1,12 +1,25 @@
 (function () {
     "use strict";
 
+    function redirectAfterSignIn(user) {
+        if (!user) return;
+        const rawReturn = sessionStorage.getItem("pajuvia_return_url");
+        sessionStorage.removeItem("pajuvia_return_url");
+        if (user.role === "Admin") {
+            location.href = (rawReturn && rawReturn.startsWith("/Admin")) ? rawReturn : "/Admin";
+            return;
+        }
+        location.href = (rawReturn && !rawReturn.startsWith("/Admin") && !rawReturn.startsWith("/Account")) ? rawReturn : "/";
+    }
+
     function render(db) {
         const user = PajuviaStore.getCurrentUser();
         const activeCard = document.getElementById("auth-active-card");
+        const guestBanner = document.getElementById("auth-guest-banner");
         const quickContainer = document.getElementById("quick-login-buttons");
 
         if (user) {
+            if (guestBanner) guestBanner.classList.add("hidden");
             activeCard.classList.remove("hidden");
             document.getElementById("auth-current-name").textContent = user.fullName;
             document.getElementById("auth-current-email").textContent = `${user.email} · ${user.affiliation}`;
@@ -18,6 +31,7 @@
             document.getElementById("profile-fullname").value = user.fullName;
             document.getElementById("profile-affiliation").value = user.affiliation || "";
         } else {
+            if (guestBanner) guestBanner.classList.remove("hidden");
             activeCard.classList.add("hidden");
         }
 
@@ -35,8 +49,8 @@
                     return;
                 }
                 PajuviaUI.populateHeaderControls();
-                render(PajuviaStore.getState());
                 PajuviaUI.showToast(`ورود با حساب ${res.user.fullName}`, "success");
+                redirectAfterSignIn(res.user);
             });
         });
     }
@@ -66,8 +80,8 @@
                 return;
             }
             PajuviaUI.populateHeaderControls();
-            render(PajuviaStore.getState());
             PajuviaUI.showToast(`خوش آمدید، ${res.user.fullName}`, "success");
+            redirectAfterSignIn(res.user);
         });
 
         regForm.addEventListener("submit", e => {
@@ -92,8 +106,8 @@
             }
             regForm.reset();
             PajuviaUI.populateHeaderControls();
-            render(PajuviaStore.getState());
             PajuviaUI.showToast("حساب جدید با نقش پژوهشگر ایجاد و فعال شد.", "success");
+            redirectAfterSignIn(res.user);
         });
 
         profileForm.addEventListener("submit", e => {
@@ -119,5 +133,5 @@
         });
     });
 
-    PajuviaUI.bootPage(render);
+    PajuviaUI.bootPage(render, { allowGuest: true });
 })();

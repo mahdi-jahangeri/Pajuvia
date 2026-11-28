@@ -8,7 +8,7 @@
 
     const STORAGE_KEY = "pajuvia_phase2_db_v1";
     const SESSION_KEY = "pajuvia_phase2_current_user_v1";
-    const DEFAULT_USER_ID = "u-1";
+    const DEFAULT_USER_ID = ""; // BR-01: Must sign in before using system features
 
     const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".docx", ".txt"];
     const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -79,8 +79,8 @@
 
     function getCurrentUserId() {
         const val = localStorage.getItem(SESSION_KEY);
-        if (val === "") return null; // logged out
-        return val || DEFAULT_USER_ID;
+        if (!val) return null;
+        return val;
     }
 
     function getCurrentUser() {
@@ -328,6 +328,9 @@
             if (existing.createdByUserId !== actor.id && actor.role !== "Admin") {
                 return { ok: false, error: "فقط ثبت‌کننده مقاله یا مدیر سامانه مجاز به ویرایش مشخصات اصلی مقاله است (BR-08)." };
             }
+        } else if (actor.role === "Admin") {
+            // Phase 1 Role Matrix (p. 6): Admin creates articles only when acting as Researcher
+            return { ok: false, error: "طبق ماتریس سطوح دسترسی، ثبت مقاله جدید مخصوص نقش پژوهشگر است (برای ثبت، با حساب پژوهشگر وارد شوید)." };
         }
 
         const title = (payload.title || "").trim();
@@ -506,6 +509,21 @@
         }
         const art = state.articles.find(a => a.id === articleId && a.isDeleted);
         if (!art) return { ok: false, error: "مقاله حذف‌شده یافت نشد." };
+        // BR-10 / BR-42: Ensure restoring does not violate active DOI uniqueness
+        if (art.doi) {
+            const activeConflict = state.articles.find(a =>
+                !a.isDeleted &&
+                a.id !== art.id &&
+                a.doi &&
+                normalizeText(a.doi) === normalizeText(art.doi)
+            );
+            if (activeConflict) {
+                return {
+                    ok: false,
+                    error: `امکان بازیابی وجود ندارد: در حال حاضر مقاله فعال دیگری («${activeConflict.title}») با همین DOI ثبت شده است (BR-10 / BR-42).`
+                };
+            }
+        }
         art.isDeleted = false;
         art.deletedAt = null;
         art.updatedAt = nowIso();
@@ -549,6 +567,7 @@
     function updateReadingStatus(articleId, status, pageNumber, sectionHeading) {
         const actor = getCurrentUser();
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
+        if (actor.role === "Admin") return { ok: false, error: "مدیریت فهرست و وضعیت مطالعه مخصوص نقش پژوهشگر است." };
         const valid = ["Queued", "Reading", "Completed"];
         if (!valid.includes(status)) return { ok: false, error: "وضعیت مطالعه نامعتبر است (BR-18)." };
         let rec = getUserReadingRecord(articleId, actor.id);
@@ -877,11 +896,32 @@
             return { ok: false, error: "مجوز ثبت نظر برای این مقاله در سطح دسترسی شما تعریف نشده است (BR-27)." };
         }
 
+        const cleanTargetType = ["Article", "Section", "Summary", "Note"].includes(targetType) ? targetType : "Article";
+        let resolvedTargetId = targetId || articleId;
+        if (cleanTargetType === "Summary" || cleanTargetType === "Note") {
+            const list = cleanTargetType === "Summary" ? state.summaries : state.notes;
+            const item = list.find(x => x.id === resolvedTargetId && x.articleId === articleId);
+            if (!item) {
+                return { ok: false, error: "خلاصه یا یادداشت انتخاب‌شده برای ثبت نظر یافت نشد." };
+            }
+            const allowedPrivate = item.authorUserId === actor.id || (activeShare && state.sharedContentPermissions.some(p =>
+                p.articleShareId === activeShare.id &&
+                p.contentType === cleanTargetType &&
+                p.contentId === item.id &&
+                p.isAllowed
+            ));
+            if (!allowedPrivate) {
+                return { ok: false, error: "شما مجوز دسترسی به این محتوای خصوصی برای ثبت نظر را ندارید (BR-28)." };
+            }
+        } else {
+            resolvedTargetId = articleId;
+        }
+
         const comment = {
             id: uid("com"),
             articleId,
-            targetType: targetType || "Article",
-            targetId: targetId || articleId,
+            targetType: cleanTargetType,
+            targetId: resolvedTargetId,
             sectionReference: (sectionReference || "").trim() || null,
             authorUserId: actor.id,
             body: body.trim(),
@@ -944,12 +984,35 @@
     function addEvidence({ evaluationId, articleId, pageNumber, sectionLabel, quoteExcerpt, claimRelation }) {
         const actor = getCurrentUser();
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
+        if (actor.role === "Admin") return { ok: false, error: "ثبت شواهد مخصوص نقش پژوهشگر است." };
         if (!quoteExcerpt?.trim() || !sectionLabel?.trim()) {
             return { ok: false, error: "نقل‌قول شاهد و بخش مقاله الزامی هستند." };
         }
+        let targetEval = state.evaluations.find(e => e.id === evaluationId && e.evaluatorUserId === actor.id)
+            || state.evaluations.find(e => e.articleId === articleId && e.evaluatorUserId === actor.id);
+        if (!targetEval) {
+            const ts = nowIso();
+            targetEval = {
+                id: uid("eval"),
+                articleId,
+                evaluatorUserId: actor.id,
+                methodologyScore: 3,
+                methodologyNotes: "در حال تکمیل ارزیابی",
+                sampleScore: 3,
+                sampleNotes: "در حال تکمیل ارزیابی",
+                analysisScore: 3,
+                analysisNotes: "در حال تکمیل ارزیابی",
+                resultsScore: 3,
+                resultsNotes: "در حال تکمیل ارزیابی",
+                overallVerdict: "ارزیابی اولیه با ثبت شاهد",
+                createdAt: ts,
+                updatedAt: ts
+            };
+            state.evaluations.unshift(targetEval);
+        }
         const item = {
             id: uid("ev"),
-            evaluationId,
+            evaluationId: targetEval.id,
             articleId,
             pageNumber: Number(pageNumber) || 1,
             sectionLabel: sectionLabel.trim(),
@@ -959,7 +1022,7 @@
         };
         state.evidenceAnnotations.unshift(item);
         saveState();
-        return { ok: true, evidence: item };
+        return { ok: true, evidence: item, evaluationId: targetEval.id };
     }
 
     function saveComparisonProject(payload) {
