@@ -1,0 +1,122 @@
+@{
+    ViewData["Title"] = ViewBag.ArticleId == null ? "ثبت مقاله و استعلام DOI" : "ویرایش مشخصات مقاله";
+    var articleId = ViewBag.ArticleId as string ?? "";
+}
+
+<section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6" data-article-id="@articleId" id="article-form-root">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-ink/10 pb-4">
+        <div>
+            <span class="text-xs uppercase tracking-wider text-ink/55">FR-08..14 · FR-40 · FR-61 · FR-63..65</span>
+            <h1 id="form-page-title" class="text-2xl sm:text-3xl font-bold text-ink mt-1">
+                @(string.IsNullOrEmpty(articleId) ? "ثبت مقاله جدید با استعلام Crossref یا ورود دستی" : "ویرایش مشخصات کتابشناختی مقاله")
+            </h1>
+        </div>
+        <a asp-controller="Articles" asp-action="Index" class="text-xs sm:text-sm underline text-ink/75 hover:text-ink">بازگشت به کتابخانه</a>
+    </div>
+
+    <!-- Crossref DOI Lookup Box (FR-61, FR-63, FR-64, FR-65) -->
+    <div class="paper-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h2 class="text-base font-bold text-ink">دریافت خودکار فراداده از Crossref بر اساس DOI</h2>
+                <p class="text-xs text-ink/70 mt-0.5">داده‌های خارجی به‌صورت پیشنهاد نمایش داده می‌شوند و ثبت نهایی نیازمند بررسی و تأیید شماست (BR-40 / FR-65).</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-ink/75 cursor-pointer">
+                <input id="crossref-simulate-error" type="checkbox" class="rounded" />
+                <span>شبیه‌سازی خطای API (تست BR-41)</span>
+            </label>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="doi-lookup-input" type="text" dir="ltr" placeholder="مثال: 10.1145/3544548.3581225 یا 10.1007/s10664-024-10455-2" class="flex-1 rounded-full border border-ink/15 bg-white px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-ink" />
+            <button id="doi-lookup-btn" type="button" class="px-5 py-2.5 rounded-full bg-ink text-cream text-xs sm:text-sm font-medium hover:opacity-90 cursor-pointer shrink-0">استعلام از Crossref</button>
+        </div>
+
+        <div class="flex flex-wrap gap-2 text-[11px] text-ink/70">
+            <span>DOIهای نمونه برای تست:</span>
+            <button type="button" data-sample-doi="10.1145/3544548.3581225" class="underline hover:text-ink cursor-pointer" dir="ltr">10.1145/3544548.3581225</button>
+            <button type="button" data-sample-doi="10.1007/s10664-024-10455-2" class="underline hover:text-ink cursor-pointer" dir="ltr">10.1007/s10664-024-10455-2</button>
+            <button type="button" data-sample-doi="10.1145/3613904.3642123" class="underline hover:text-ink cursor-pointer text-red-800" dir="ltr">10.1145/3613904.3642123 (تست DOI تکراری)</button>
+        </div>
+
+        <!-- Crossref Preview Banner -->
+        <div id="crossref-preview-box" class="hidden rounded-2xl bg-sky/55 border border-sky-deep p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-ink">پیشنهاد فراداده دریافتی از Crossref — نیازمند تأیید پژوهشگر (FR-63)</span>
+                <button id="crossref-apply-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-ink text-cream text-xs font-medium cursor-pointer">تأیید و انتقال به فرم ثبت</button>
+            </div>
+            <div id="crossref-preview-body" class="text-xs text-ink/85 space-y-1"></div>
+        </div>
+
+        <div id="crossref-error-box" class="hidden rounded-2xl bg-gold/60 border border-amber-700/25 p-3.5 text-xs text-ink"></div>
+    </div>
+
+    <!-- Main Article Form -->
+    <form id="article-main-form" class="bg-white rounded-3xl border border-ink/10 p-6 sm:p-7 space-y-5 shadow-xs" novalidate>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">
+                <label for="art-title" class="block text-xs font-medium text-ink mb-1.5">عنوان مقاله *</label>
+                <input id="art-title" type="text" class="w-full rounded-2xl border border-ink/15 bg-paper/40 px-4 py-2.5 text-sm focus:outline-none focus:border-ink" required />
+            </div>
+
+            <div>
+                <label for="art-authors" class="block text-xs font-medium text-ink mb-1.5">نویسندگان (با کاما انگلیسی , جدا کنید) *</label>
+                <input id="art-authors" type="text" placeholder="S. Ahmadi, M. Jahangiri" class="w-full rounded-2xl border border-ink/15 bg-paper/40 px-4 py-2.5 text-sm focus:outline-none focus:border-ink" required />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="art-year" class="block text-xs font-medium text-ink mb-1.5">سال انتشار *</label>
+                    <input id="art-year" type="number" min="1900" max="2100" value="2025" class="w-full rounded-2xl border border-ink/15 bg-paper/40 px-4 py-2.5 text-sm focus:outline-none focus:border-ink" required />
+                </div>
+                <div>
+                    <label for="art-category" class="block text-xs font-medium text-ink mb-1.5">دسته‌بندی *</label>
+                    <select id="art-category" class="w-full rounded-2xl border border-ink/15 bg-paper/40 px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink"></select>
+                </div>
+            </div>
+
+            <div>
+                <label for="art-doi" class="block text-xs font-medium text-ink mb-1.5">DOI (یکتا برای مقالات فعال)</label>
+                <input id="art-doi" type="text" dir="ltr" placeholder="10.xxxx/..." class="w-full rounded-2xl border border-ink/15 bg-paper/40 px-4 py-2.5 text-sm font-mono focus:outline-none focus:border-ink" />
+            </div>
+
+            <div>
+                <label for="art-journal" class="block text-xs font-medium text-ink mb-1.5">نام نشریه / کنفرانس</label>
+                <input id="art-journal" type="text" class="w-full rounded-2xl border border-ink/15 bg-paper/40 px-4 py-2.5 text-sm focus:outline-none focus:border-ink" />
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="art-abstract" class="block text-xs font-medium text-ink mb-1.5">چکیده / شرح مقاله</label>
+                <textarea id="art-abstract" rows="3" class="w-full rounded-2xl border border-ink/15 bg-paper/40 px-4 py-2.5 text-sm focus:outline-none focus:border-ink"></textarea>
+            </div>
+
+            <div>
+                <label for="art-url" class="block text-xs font-medium text-ink mb-1.5">لینک خارجی مقاله (اختیاری)</label>
+                <input id="art-url" type="url" dir="ltr" placeholder="https://..." class="w-full rounded-2xl border border-ink/15 bg-paper/40 px-4 py-2.5 text-sm focus:outline-none focus:border-ink" />
+            </div>
+
+            <div>
+                <label for="art-file" class="block text-xs font-medium text-ink mb-1.5">فایل مقاله (PDF / DOCX / تصویر تا ۱۰MB — FR-40)</label>
+                <input id="art-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.txt" class="w-full rounded-2xl border border-ink/15 bg-paper/40 px-3 py-2 text-xs file:ml-3 file:rounded-full file:border-0 file:bg-ink file:text-cream file:px-3 file:py-1" />
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="art-sample-text" class="block text-xs font-medium text-ink mb-1.5">متن بخش‌هایی از مقاله برای مطالعه و حاشیه‌نویسی در محیط Reader (هر خط یک پاراگراف)</label>
+                <textarea id="art-sample-text" rows="4" placeholder="پاراگراف‌های مقاله را برای تست هایلایت و یادداشت متصل به متن وارد کنید..." class="w-full rounded-2xl border border-ink/15 bg-paper/40 px-4 py-2.5 text-sm focus:outline-none focus:border-ink"></textarea>
+            </div>
+        </div>
+
+        <div id="art-form-feedback" class="hidden rounded-2xl border p-3.5 text-xs"></div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-ink/10">
+            <a asp-controller="Articles" asp-action="Index" class="px-5 py-2.5 rounded-full border border-ink/15 text-xs sm:text-sm hover:bg-paper">انصراف</a>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-ink text-cream text-xs sm:text-sm font-medium hover:opacity-90 cursor-pointer">
+                ذخیره مقاله در کتابخانه
+            </button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <script src="~/js/article-form.js" asp-append-version="true"></script>
+}

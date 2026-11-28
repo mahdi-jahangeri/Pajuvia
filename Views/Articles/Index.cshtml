@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "کتابخانه مقالات، جست‌وجو و فیلتر";
+}
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+    <!-- Top Header & Action Bar -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-ink/10 pb-5">
+        <div>
+            <span class="text-xs uppercase tracking-wider text-ink/55">FR-12 · FR-15..18 · FR-52</span>
+            <h1 class="text-2xl sm:text-4xl font-bold text-ink mt-1">کتابخانه متمرکز مقالات</h1>
+            <p class="text-xs sm:text-sm text-ink/70 mt-1">مقالات فعال عمومی کتابخانه را جست‌وجو و فیلتر کنید؛ با انتخاب هر ردیف پیش‌نمایش آن در کنار صفحه باز می‌شود.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a asp-controller="Articles" asp-action="Create" class="px-4 py-2 rounded-full bg-ink text-cream text-xs sm:text-sm font-medium hover:opacity-90">+ ثبت مقاله جدید / DOI</a>
+            <a asp-controller="ExternalSearch" asp-action="Index" class="px-4 py-2 rounded-full bg-paper border border-ink/15 text-ink text-xs sm:text-sm font-medium hover:bg-white">جست‌وجوی OpenAlex</a>
+        </div>
+    </div>
+
+    <!-- Search & Multi-Criteria Filter Bar -->
+    <div class="bg-white rounded-3xl border border-ink/10 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <div class="lg:col-span-5">
+            <label for="lib-search" class="block text-xs font-medium text-ink/75 mb-1">جست‌وجو (عنوان، نویسنده، DOI یا نشریه)</label>
+            <input id="lib-search" type="search" placeholder="مثال: حاشیه‌نویسی یا 10.1145 یا Ahmadi..." class="w-full rounded-full border border-ink/15 bg-paper/50 px-4 py-2 text-sm focus:outline-none focus:border-ink" />
+        </div>
+        <div class="lg:col-span-3">
+            <label for="lib-cat-filter" class="block text-xs font-medium text-ink/75 mb-1">فیلتر دسته‌بندی</label>
+            <select id="lib-cat-filter" class="w-full rounded-full border border-ink/15 bg-paper/50 px-4 py-2 text-sm focus:outline-none">
+                <option value="all">همه دسته‌بندی‌ها</option>
+            </select>
+        </div>
+        <div class="lg:col-span-2">
+            <label for="lib-status-filter" class="block text-xs font-medium text-ink/75 mb-1">وضعیت مطالعه من</label>
+            <select id="lib-status-filter" class="w-full rounded-full border border-ink/15 bg-paper/50 px-4 py-2 text-sm focus:outline-none">
+                <option value="all">همه وضعیت‌ها</option>
+                <option value="Queued">در صف مطالعه</option>
+                <option value="Reading">در حال مطالعه</option>
+                <option value="Completed">تمام‌شده</option>
+                <option value="NotAdded">خارج از فهرست من</option>
+            </select>
+        </div>
+        <div class="lg:col-span-2">
+            <label for="lib-tag-filter" class="block text-xs font-medium text-ink/75 mb-1">فیلتر برچسب شخصی</label>
+            <select id="lib-tag-filter" class="w-full rounded-full border border-ink/15 bg-paper/50 px-4 py-2 text-sm focus:outline-none">
+                <option value="all">همه برچسب‌ها</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Split List-Preview Layout (Inspired by Runner-Up Split Design) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left/Right Hairline List -->
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-ink/10 overflow-hidden">
+            <div class="px-5 py-3.5 bg-paper/70 border-b border-ink/10 flex items-center justify-between text-xs text-ink/70">
+                <span>فهرست مقالات فعال (<span id="lib-count">0</span>)</span>
+                <span>مقالات حذف‌نرم‌شده از این فهرست خارج می‌شوند (BR-12)</span>
+            </div>
+            <div id="lib-list" class="divide-y divide-ink/10 max-h-[640px] overflow-y-auto thin-scroll">
+                <!-- Populated by articles.js -->
+            </div>
+        </div>
+
+        <!-- Preview & Actions Panel -->
+        <div class="lg:col-span-6 lg:sticky lg:top-20">
+            <div id="lib-preview" class="paper-card paper-dots rounded-3xl p-6 sm:p-7 min-h-[420px] flex flex-col justify-between">
+                <p class="text-sm text-ink/55 text-center my-auto">یک مقاله را از فهرست انتخاب کنید تا جزئیات کتابشناختی، برچسب‌ها و گزینه‌های مطالعه نمایش داده شود.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/articles.js" asp-append-version="true"></script>
+}

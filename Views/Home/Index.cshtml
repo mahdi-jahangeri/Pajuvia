@@ -1,8 +1,148 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "صفحه اصلی و داشبورد پژوهشگر";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!-- Hero & Dashboard Overview -->
+<section class="pastel-hero-bg border-b border-ink/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 border border-ink/10 text-xs font-medium text-ink/80">
+                    <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                    <span>سامانه مدیریت و مستندسازی مطالعه مقالات علمی</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.2]">
+                    پژوهش منسجم با
+                    <span class="font-latin-serif italic font-normal text-4xl sm:text-6xl text-plum">Pajuvia</span>
+                </h1>
+                <p class="text-sm sm:text-base text-ink/75 max-w-2xl leading-relaxed">
+                    اطلاعات کتابشناختی، فایل مقاله، هایلایت‌های متصل به متن، یادداشت‌های شخصی، ارزیابی انتقادی و مقایسه چند مقاله را در یک محیط کاغذی آرام و یکپارچه مدیریت کنید.
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a asp-controller="Articles" asp-action="Index" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-ink text-cream text-sm font-medium hover:opacity-90 transition-opacity">
+                        <span>ورود به کتابخانه مقالات</span>
+                        <span aria-hidden="true">←</span>
+                    </a>
+                    <a asp-controller="Articles" asp-action="Create" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-ink/15 text-ink text-sm font-medium hover:bg-paper transition-colors">
+                        <span>ثبت مقاله / استعلام DOI</span>
+                    </a>
+                    <a asp-controller="ExternalSearch" asp-action="Index" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-sage/75 border border-ink/10 text-ink text-sm font-medium hover:bg-sage transition-colors">
+                        <span>جست‌وجوی OpenAlex</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Live Researcher / Admin Status Card -->
+            <div class="lg:col-span-5">
+                <div class="paper-card paper-dots rounded-3xl p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-ink/10 pb-3">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-ink/55">نشست فعال در سامانه</p>
+                            <h2 id="home-user-name" class="text-lg font-bold text-ink mt-0.5">در حال بارگذاری...</h2>
+                        </div>
+                        <span id="home-user-role-pill" class="px-3 py-1 rounded-full text-xs font-medium bg-sage text-ink">—</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 text-center" id="home-kpi-grid">
+                        <div class="rounded-2xl bg-sky/75 border border-ink/10 p-3">
+                            <span id="kpi-queued" class="block text-2xl font-bold text-ink">0</span>
+                            <span class="text-[11px] text-ink/75">در صف مطالعه</span>
+                        </div>
+                        <div class="rounded-2xl bg-gold/75 border border-ink/10 p-3">
+                            <span id="kpi-reading" class="block text-2xl font-bold text-ink">0</span>
+                            <span class="text-[11px] text-ink/75">در حال مطالعه</span>
+                        </div>
+                        <div class="rounded-2xl bg-sage/85 border border-ink/10 p-3">
+                            <span id="kpi-completed" class="block text-2xl font-bold text-ink">0</span>
+                            <span class="text-[11px] text-ink/75">تمام‌شده</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <div class="rounded-2xl bg-white/85 border border-ink/10 px-3 py-2.5 flex items-center justify-between">
+                            <span class="text-ink/70">خلاصه و یادداشت</span>
+                            <strong id="kpi-notes" class="text-sm font-bold text-ink">0</strong>
+                        </div>
+                        <div class="rounded-2xl bg-white/85 border border-ink/10 px-3 py-2.5 flex items-center justify-between">
+                            <span class="text-ink/70">اشتراک‌های فعال</span>
+                            <strong id="kpi-shares" class="text-sm font-bold text-ink">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Notifications & Quick Reading Continuation -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Recent Articles & Reading Progress -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-ink/10 p-6 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] uppercase tracking-wider text-ink/55">فهرست مطالعه و پیگیری</span>
+                    <h2 class="text-xl font-bold text-ink">ادامه مطالعه مقالات</h2>
+                </div>
+                <a asp-controller="ReadingList" asp-action="Index" class="text-xs font-medium text-ink/75 hover:text-ink underline">مشاهده فهرست کامل</a>
+            </div>
+            <div id="home-reading-list" class="divide-y divide-ink/10">
+                <!-- Populated by home.js -->
+            </div>
+        </div>
+
+        <!-- Internal Notifications (FR-55) -->
+        <div class="lg:col-span-5 bg-paper rounded-3xl border border-ink/10 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] uppercase tracking-wider text-ink/55">FR-55</span>
+                    <h2 class="text-xl font-bold text-ink">اعلان‌های داخلی</h2>
+                </div>
+                <span id="home-notif-count" class="text-xs px-2.5 py-0.5 rounded-full bg-gold text-ink font-medium">0 خوانده‌نشده</span>
+            </div>
+            <div id="home-notifications" class="space-y-2.5 max-h-80 overflow-y-auto thin-scroll">
+                <!-- Populated by home.js -->
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Research Workflow Ribbon (Chevron-Inspired Process Steps) -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 reveal-block">
+    <div class="rounded-t-[2rem] rounded-b-3xl bg-sage/55 border border-ink/10 p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+                <span class="text-xs font-latin-serif italic text-ink/70">Research Workflow</span>
+                <h2 class="text-xl sm:text-2xl font-bold text-plum">چرخه مطالعه و تحلیل علمی در پژوویا</h2>
+            </div>
+            <span class="text-xs text-ink/70">منطبق با محدوده و سناریوهای تاییدشده در فاز اول</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <a asp-controller="Articles" asp-action="Create" class="group rounded-2xl bg-sky/90 border border-ink/10 p-4 hover:-translate-y-0.5 transition-transform">
+                <span class="text-[11px] font-semibold text-ink/60">گام ۱ · ثبت و کشف</span>
+                <h3 class="text-base font-bold text-ink mt-1">ثبت DOI و OpenAlex</h3>
+                <p class="text-xs text-ink/75 mt-1">استعلام فراداده با تأیید پژوهشگر و کنترل یکتایی DOI.</p>
+            </a>
+            <a asp-controller="Articles" asp-action="Index" class="group rounded-2xl bg-gold/90 border border-ink/10 p-4 hover:-translate-y-0.5 transition-transform">
+                <span class="text-[11px] font-semibold text-ink/60">گام ۲ · مطالعه و حاشیه</span>
+                <h3 class="text-base font-bold text-ink mt-1">هایلایت، زیرخط و یادداشت</h3>
+                <p class="text-xs text-ink/75 mt-1">انتخاب مستقیم متن و اتصال حاشیه به نسخه و صفحه مقاله.</p>
+            </a>
+            <a asp-controller="Shares" asp-action="Index" class="group rounded-2xl bg-terracotta/30 border border-ink/10 p-4 hover:-translate-y-0.5 transition-transform">
+                <span class="text-[11px] font-semibold text-ink/60">گام ۳ · همکاری کنترل‌شده</span>
+                <h3 class="text-base font-bold text-ink mt-1">اشتراک‌گذاری و بازخورد</h3>
+                <p class="text-xs text-ink/75 mt-1">اشتراک تفکیک‌شده مقاله و محتوای خصوصی با مجوز مشخص.</p>
+            </a>
+            <a asp-controller="ResearchAnalysis" asp-action="Index" class="group rounded-2xl bg-mauve/40 border border-ink/10 p-4 hover:-translate-y-0.5 transition-transform">
+                <span class="text-[11px] font-semibold text-ink/60">گام ۴ · ارزیابی و سنتز</span>
+                <h3 class="text-base font-bold text-ink mt-1">ارزیابی انتقادی و مقایسه</h3>
+                <p class="text-xs text-ink/75 mt-1">ثبت شواهد، تحلیل روش‌شناسی و مقایسه چندمقاله‌ای.</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}

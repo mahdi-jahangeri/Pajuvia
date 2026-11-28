@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "جست‌وجوی خارجی آثار علمی (OpenAlex)";
+}
+
+<section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+    <div class="border-b border-ink/10 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+            <span class="text-xs uppercase tracking-wider text-ink/55">FR-62 · FR-63 · FR-64 · FR-65 · BR-40 · BR-41</span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-ink mt-1">جست‌وجوی آثار علمی در OpenAlex</h1>
+            <p class="text-xs sm:text-sm text-ink/70 mt-1">بر اساس عنوان، نویسنده، مؤسسه یا موضوع جست‌وجو کنید. نتایج ابتدا برای بررسی نمایش داده می‌شوند و ورود خودکار به کتابخانه انجام نمی‌شود.</p>
+        </div>
+        <a asp-controller="Articles" asp-action="Create" class="px-4 py-2 rounded-full bg-paper border border-ink/15 text-xs sm:text-sm hover:bg-white">ورود مستقیم به فرم ثبت دستی</a>
+    </div>
+
+    <div class="bg-white rounded-3xl border border-ink/10 p-5 sm:p-6 space-y-4">
+        <form id="oa-search-form" class="flex flex-col sm:flex-row gap-3">
+            <input id="oa-query" type="search" placeholder="مثال: Systematic Review یا University of Tehran یا Razor..." class="flex-1 rounded-full border border-ink/15 bg-paper/50 px-4 py-2.5 text-sm focus:outline-none focus:border-ink" />
+            <label class="inline-flex items-center gap-2 text-xs text-ink/75 cursor-pointer px-2">
+                <input id="oa-simulate-error" type="checkbox" />
+                <span>شبیه‌سازی خطای شبکه OpenAlex</span>
+            </label>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-ink text-cream text-sm font-medium hover:opacity-90 cursor-pointer shrink-0">جست‌وجو</button>
+        </form>
+
+        <div id="oa-feedback" class="hidden rounded-2xl border p-4 text-xs sm:text-sm"></div>
+        <div id="oa-results" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/external-search.js" asp-append-version="true"></script>
+}

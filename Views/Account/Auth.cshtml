@@ -1,0 +1,117 @@
+@{
+    ViewData["Title"] = "حساب کاربری، ورود و ثبت‌نام";
+}
+
+<section class="pastel-hero-bg py-10 sm:py-14 border-b border-ink/10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-2">
+        <span class="text-xs uppercase tracking-widest text-ink/55">FR-01 · FR-02 · FR-03 · FR-04</span>
+        <h1 class="text-3xl sm:text-4xl font-bold text-ink">
+            مدیریت حساب و <span class="font-latin-serif italic font-normal text-4xl sm:text-5xl">Authentication</span>
+        </h1>
+        <p class="text-sm text-ink/75">
+            ثبت‌نام کاربران با نقش پژوهشگر، ورود و خروج امن و شبیه‌سازی سوییچ نقش برای بررسی دسترسی‌ها در فاز دوم.
+        </p>
+    </div>
+</section>
+
+<section class="max-w-5xl mx-auto px-4 sm:px-6 -mt-6">
+    <!-- Active Profile / Logout Banner -->
+    <div id="auth-active-card" class="hidden bg-white rounded-3xl border border-ink/15 p-6 shadow-sm mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-ink/10 pb-4">
+            <div>
+                <span class="text-xs text-ink/55">وضعیت احراز هویت فعلی</span>
+                <h2 id="auth-current-name" class="text-xl font-bold text-ink"></h2>
+                <p id="auth-current-email" class="text-xs text-ink/65 mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="auth-current-role" class="px-3 py-1 rounded-full text-xs font-medium bg-sage text-ink"></span>
+                <button id="auth-logout-btn" type="button" class="px-4 py-2 rounded-full bg-ink text-cream text-xs font-medium hover:opacity-90 cursor-pointer">خروج امن از حساب</button>
+            </div>
+        </div>
+
+        <form id="auth-profile-form" class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4" novalidate>
+            <div>
+                <label for="profile-fullname" class="block text-xs font-medium text-ink mb-1.5">نام و نام خانوادگی</label>
+                <input id="profile-fullname" type="text" class="w-full rounded-full border border-ink/15 bg-paper/60 px-4 py-2.5 text-sm focus:outline-none focus:border-ink" required />
+            </div>
+            <div>
+                <label for="profile-affiliation" class="block text-xs font-medium text-ink mb-1.5">وابستگی دانشگاهی / گروه پژوهشی</label>
+                <input id="profile-affiliation" type="text" class="w-full rounded-full border border-ink/15 bg-paper/60 px-4 py-2.5 text-sm focus:outline-none focus:border-ink" />
+            </div>
+            <div class="sm:col-span-2 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-full bg-sage text-ink border border-ink/15 text-xs sm:text-sm font-medium hover:brightness-95 cursor-pointer">
+                    به‌روزرسانی اطلاعات پروفایل
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Login & Register Pill Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Login Form -->
+        <div class="bg-white rounded-3xl border border-ink/10 p-6 sm:p-7 shadow-xs space-y-5">
+            <div>
+                <span class="text-[11px] uppercase tracking-wider text-ink/55">ورود کاربران ثبت‌نام‌شده (FR-02)</span>
+                <h2 class="text-xl font-bold text-ink mt-0.5">ورود به پژوویا</h2>
+            </div>
+
+            <form id="login-form" class="space-y-4" novalidate>
+                <div>
+                    <label for="login-email" class="block text-xs font-medium text-ink mb-1.5">ایمیل دانشگاهی / پژوهشی</label>
+                    <input id="login-email" type="email" dir="ltr" placeholder="m.jahangiri@pajuvia.ir" class="w-full rounded-full border border-ink/15 bg-paper/50 px-4 py-2.5 text-sm focus:outline-none focus:border-ink" required />
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-medium text-ink mb-1.5">رمز عبور (نمایشی در فاز ۲)</label>
+                    <input id="login-password" type="password" dir="ltr" placeholder="••••••••" class="w-full rounded-full border border-ink/15 bg-paper/50 px-4 py-2.5 text-sm focus:outline-none focus:border-ink" required minlength="6" />
+                </div>
+                <p id="login-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+                <button type="submit" class="w-full py-2.5 rounded-full bg-ink text-cream text-sm font-medium hover:opacity-90 cursor-pointer">
+                    ورود به حساب کاربری
+                </button>
+            </form>
+
+            <div class="pt-3 border-t border-ink/10 space-y-2">
+                <p class="text-xs font-medium text-ink/70">ورود سریع با حساب‌های آماده (تست نقش‌ها):</p>
+                <div id="quick-login-buttons" class="flex flex-wrap gap-2">
+                    <!-- Populated by auth.js -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Form -->
+        <div class="paper-card rounded-3xl p-6 sm:p-7 space-y-5">
+            <div>
+                <span class="text-[11px] uppercase tracking-wider text-ink/55">ثبت‌نام آزاد (FR-01 · BR-02)</span>
+                <h2 class="text-xl font-bold text-ink mt-0.5">ساخت حساب پژوهشگر جدید</h2>
+                <p class="text-xs text-ink/65 mt-1">طبق قانون کسب‌وکار BR-02، کاربران عادی پس از ثبت‌نام با نقش «پژوهشگر» فعالیت می‌کنند.</p>
+            </div>
+
+            <form id="register-form" class="space-y-4" novalidate>
+                <div>
+                    <label for="reg-fullname" class="block text-xs font-medium text-ink mb-1.5">نام و نام خانوادگی</label>
+                    <input id="reg-fullname" type="text" placeholder="مثال: زهرا کریمی" class="w-full rounded-full border border-ink/15 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-ink" required />
+                </div>
+                <div>
+                    <label for="reg-email" class="block text-xs font-medium text-ink mb-1.5">ایمیل</label>
+                    <input id="reg-email" type="email" dir="ltr" placeholder="zahra.karimi@uni.ac.ir" class="w-full rounded-full border border-ink/15 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-ink" required />
+                </div>
+                <div>
+                    <label for="reg-affiliation" class="block text-xs font-medium text-ink mb-1.5">دانشگاه / مرکز پژوهش</label>
+                    <input id="reg-affiliation" type="text" placeholder="دانشکده مهندسی نرم‌افزار" class="w-full rounded-full border border-ink/15 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-ink" />
+                </div>
+                <div>
+                    <label for="reg-password" class="block text-xs font-medium text-ink mb-1.5">رمز عبور (حداقل ۶ کاراکتر)</label>
+                    <input id="reg-password" type="password" dir="ltr" placeholder="••••••••" class="w-full rounded-full border border-ink/15 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-ink" required minlength="6" />
+                </div>
+                <p id="register-error" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+                <button type="submit" class="w-full py-2.5 rounded-full bg-gold border border-amber-700/20 text-ink text-sm font-semibold hover:brightness-95 cursor-pointer">
+                    ایجاد حساب پژوهشگر
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/auth.js" asp-append-version="true"></script>
+}

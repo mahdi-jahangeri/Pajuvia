@@ -1,50 +1,190 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+
+    string NavClass(string targetCtrl, string? targetAct = null)
+    {
+        bool isActive = string.Equals(ctrl, targetCtrl, StringComparison.OrdinalIgnoreCase)
+            && (targetAct == null || string.Equals(act, targetAct, StringComparison.OrdinalIgnoreCase));
+        return isActive
+            ? "bg-ink text-cream font-medium shadow-xs"
+            : "text-ink/75 hover:text-ink hover:bg-ink/5";
+    }
+}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Pajuvia</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@(ViewData["Title"] ?? "پژوویا") — Pajuvia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/Pajuvia.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Pajuvia</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+<body class="bg-cream text-ink min-h-screen flex flex-col selection:bg-gold/70 selection:text-ink">
+
+    <!-- Unified Smart Header -->
+    <header id="pj-header" class="fixed top-0 inset-x-0 z-40 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] bg-cream/90 backdrop-blur-md border-b border-ink/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="h-16 flex items-center justify-between gap-3">
+                <!-- Brand -->
+                <a asp-controller="Home" asp-action="Index" class="flex items-center gap-2.5 shrink-0 group">
+                    <span class="w-9 h-9 rounded-full bg-ink text-cream flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                            <path d="M8 7h6" />
+                            <path d="M8 11h8" />
+                        </svg>
+                    </span>
+                    <div class="leading-tight">
+                        <span class="block text-base font-bold tracking-tight text-ink">پژوویا</span>
+                        <span class="block text-xs font-latin-serif tracking-wide text-ink/65">Pajuvia</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav aria-label="ناوبری اصلی سامانه" class="hidden xl:flex items-center gap-1 text-[13px]">
+                    <a asp-controller="Home" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("Home")">خانه</a>
+                    <a asp-controller="Articles" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("Articles", "Index")">کتابخانه</a>
+                    <a asp-controller="Articles" asp-action="Create" class="px-3 py-1.5 rounded-full transition-colors @NavClass("Articles", "Create")">ثبت / DOI</a>
+                    <a asp-controller="ExternalSearch" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("ExternalSearch")">OpenAlex</a>
+                    <a asp-controller="ReadingList" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("ReadingList")">فهرست مطالعه</a>
+                    <a asp-controller="Summaries" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("Summaries")">خلاصه و یادداشت</a>
+                    <a asp-controller="Shares" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("Shares")">اشتراک و نظر</a>
+                    <a asp-controller="ResearchAnalysis" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("ResearchAnalysis")">ارزیابی و مقایسه</a>
+                    <a id="pj-nav-admin" asp-controller="Admin" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors border border-ink/15 @NavClass("Admin")">پنل مدیر</a>
+                </nav>
+
+                <!-- Session Role Switcher & Actions -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <div class="hidden sm:flex items-center gap-1.5 bg-paper border border-ink/10 rounded-full px-2.5 py-1">
+                        <span id="pj-role-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sage text-ink">پژوهشگر</span>
+                        <label for="pj-user-switcher" class="sr-only">تغییر کاربر فعال آزمایشی</label>
+                        <select id="pj-user-switcher" class="bg-transparent text-xs font-medium text-ink focus:outline-none cursor-pointer max-w-[140px]">
+                            <!-- Populated by ui.js -->
+                        </select>
+                    </div>
+
+                    <a asp-controller="Account" asp-action="Auth" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-ink/15 bg-white hover:bg-paper transition-colors @NavClass("Account")">
+                        <span id="pj-auth-label">حساب کاربری</span>
+                    </a>
+
+                    <button id="pj-reset-btn" type="button" title="بازنشانی داده‌های نمونه JSON" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-full text-[11px] font-medium text-ink/70 hover:text-ink hover:bg-ink/5 border border-ink/10 transition-colors cursor-pointer">
+                        بازنشانی JSON
+                    </button>
+
+                    <!-- Mobile / Tablet Menu Button -->
+                    <button id="pj-mobile-menu-btn" type="button" aria-expanded="false" aria-controls="pj-mobile-drawer" class="xl:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-ink/15 bg-white hover:bg-paper text-ink transition-colors cursor-pointer">
+                        <span class="sr-only">باز کردن منوی ناوبری</span>
+                        <svg id="pj-menu-icon-open" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="4" y1="6" x2="20" y2="6" />
+                            <line x1="4" y1="12" x2="20" y2="12" />
+                            <line x1="4" y1="18" x2="20" y2="18" />
+                        </svg>
+                        <svg id="pj-menu-icon-close" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile & Tablet Responsive Drawer -->
+        <div id="pj-mobile-drawer" class="hidden xl:hidden border-t border-ink/10 bg-cream/95 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-4 py-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-ink/10 sm:hidden">
+                    <span class="text-xs text-ink/65">کاربر آزمایشی فعال:</span>
+                    <select id="pj-user-switcher-mobile" class="bg-paper border border-ink/15 rounded-full px-3 py-1 text-xs font-medium text-ink">
+                        <!-- Synced by ui.js -->
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
+                    <a asp-controller="Home" asp-action="Index" class="px-3 py-2 rounded-xl text-center @NavClass("Home")">خانه و داشبورد</a>
+                    <a asp-controller="Articles" asp-action="Index" class="px-3 py-2 rounded-xl text-center @NavClass("Articles", "Index")">کتابخانه مقالات</a>
+                    <a asp-controller="Articles" asp-action="Create" class="px-3 py-2 rounded-xl text-center @NavClass("Articles", "Create")">ثبت مقاله / DOI</a>
+                    <a asp-controller="ExternalSearch" asp-action="Index" class="px-3 py-2 rounded-xl text-center @NavClass("ExternalSearch")">جست‌وجوی OpenAlex</a>
+                    <a asp-controller="ReadingList" asp-action="Index" class="px-3 py-2 rounded-xl text-center @NavClass("ReadingList")">فهرست مطالعه</a>
+                    <a asp-controller="Summaries" asp-action="Index" class="px-3 py-2 rounded-xl text-center @NavClass("Summaries")">خلاصه و یادداشت</a>
+                    <a asp-controller="Shares" asp-action="Index" class="px-3 py-2 rounded-xl text-center @NavClass("Shares")">اشتراک و نظر</a>
+                    <a asp-controller="ResearchAnalysis" asp-action="Index" class="px-3 py-2 rounded-xl text-center @NavClass("ResearchAnalysis")">ارزیابی و مقایسه</a>
+                    <a asp-controller="Admin" asp-action="Index" class="px-3 py-2 rounded-xl text-center border border-ink/15 @NavClass("Admin")">پنل مدیر</a>
+                    <a asp-controller="Account" asp-action="Auth" class="px-3 py-2 rounded-xl text-center border border-ink/15 @NavClass("Account")">ورود / حساب کاربری</a>
+                </div>
+                <div class="pt-2 flex justify-end md:hidden">
+                    <button id="pj-reset-btn-mobile" type="button" class="px-3 py-1.5 rounded-full text-xs border border-ink/15 bg-paper text-ink cursor-pointer">
+                        بازنشانی داده‌های نمونه JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Page Container -->
+    <main class="flex-1 pt-20 pb-14">
+        @RenderBody()
+    </main>
+
+    <!-- Unified Pastel Footer -->
+    <footer class="footer-pastel border-t border-ink/10 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+                <div class="md:col-span-2 space-y-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg font-bold text-ink">پژوویا</span>
+                        <span class="text-sm font-latin-serif text-ink/70">Pajuvia</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-ink/70 max-w-md leading-relaxed">
+                        سامانه مدیریت، مطالعه، خلاصه‌نویسی، حاشیه‌نویسی متصل به متن و ارزیابی انتقادی مقالات علمی — فاز دوم پروژه درس طراحی وب (Frontend).
+                    </p>
+                    <p class="text-xs text-ink/55">
+                        الگوی معماری: ASP.NET Core MVC · Razor (.cshtml) · Tailwind CSS · Vanilla JS · JSON Mock
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-ink/60">جریان پژوهش</h3>
+                    <ul class="space-y-1.5 text-xs sm:text-sm">
+                        <li><a asp-controller="Articles" asp-action="Index" class="text-ink/80 hover:text-ink hover:underline">کتابخانه مقالات</a></li>
+                        <li><a asp-controller="Articles" asp-action="Create" class="text-ink/80 hover:text-ink hover:underline">ثبت مقاله و استعلام DOI</a></li>
+                        <li><a asp-controller="ExternalSearch" asp-action="Index" class="text-ink/80 hover:text-ink hover:underline">جست‌وجوی OpenAlex</a></li>
+                        <li><a asp-controller="ReadingList" asp-action="Index" class="text-ink/80 hover:text-ink hover:underline">فهرست مطالعه شخصی</a></li>
+                    </ul>
+                </div>
+
+                <div class="space-y-2">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-ink/60">تحلیل، همکاری و مدیریت</h3>
+                    <ul class="space-y-1.5 text-xs sm:text-sm">
+                        <li><a asp-controller="Summaries" asp-action="Index" class="text-ink/80 hover:text-ink hover:underline">خلاصه‌ها و یادداشت‌ها</a></li>
+                        <li><a asp-controller="Shares" asp-action="Index" class="text-ink/80 hover:text-ink hover:underline">اشتراک‌گذاری و نظرات</a></li>
+                        <li><a asp-controller="ResearchAnalysis" asp-action="Index" class="text-ink/80 hover:text-ink hover:underline">ارزیابی انتقادی و مقایسه</a></li>
+                        <li><a asp-controller="Admin" asp-action="Index" class="text-ink/80 hover:text-ink hover:underline">پنل مدیر و گزارش‌ها</a></li>
+                        <li><a asp-controller="Account" asp-action="Auth" class="text-ink/80 hover:text-ink hover:underline">ورود / ثبت‌نام / پروفایل</a></li>
                     </ul>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Pajuvia - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="mt-8 pt-5 border-t border-ink/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink/60">
+                <span>پروژه درس طراحی وب — محمد مهدی جهانگیری (۴۰۱۱۴۰۳۲۰۲)</span>
+                <span>داده‌های نمونه در قالب نهایی JSON (فاز دوم)</span>
+            </div>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- Toast Region -->
+    <div id="pj-toast-container" aria-live="polite" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"></div>
+
+    <!-- Back To Top Button -->
+    <button id="pj-back-to-top" type="button" aria-label="بازگشت به بالای صفحه" class="fixed bottom-5 right-5 z-40 w-10 h-10 rounded-xl bg-ink text-cream shadow-lg flex items-center justify-center opacity-0 pointer-events-none translate-y-2 transition-all duration-300 hover:scale-105 cursor-pointer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15" />
+        </svg>
+    </button>
+
+    <!-- Core Scripts -->
+    <script src="~/js/store.js" asp-append-version="true"></script>
+    <script src="~/js/ui.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,0 +1,98 @@
+@{
+    ViewData["Title"] = "خلاصه‌ها، یادداشت‌های شخصی و پیوست‌ها";
+}
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-ink/10 pb-4">
+        <div>
+            <span class="text-xs uppercase tracking-wider text-ink/55">FR-23..27 · FR-40 · FR-53 · BR-21</span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-ink mt-1">خلاصه‌ها، یادداشت‌ها و فایل‌های پیوست</h1>
+            <p class="text-xs sm:text-sm text-ink/70 mt-1">تمامی خلاصه‌ها و یادداشت‌های شخصی به‌صورت پیش‌فرض خصوصی هستند (BR-21) و تنها در صورت انتخاب صریح شما در بخش اشتراک‌ها دیده می‌شوند.</p>
+        </div>
+        <button id="sum-export-btn" type="button" class="px-4 py-2 rounded-full bg-paper border border-ink/15 text-xs sm:text-sm font-medium hover:bg-ink hover:text-cream transition-colors cursor-pointer">
+            دریافت خروجی JSON از محتوای منتخب (FR-53)
+        </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Summaries Column -->
+        <div class="lg:col-span-6 space-y-5">
+            <form id="summary-form" class="bg-white rounded-3xl border border-ink/10 p-5 sm:p-6 space-y-4 shadow-xs" novalidate>
+                <input type="hidden" id="sum-edit-id" value="" />
+                <div class="flex items-center justify-between">
+                    <h2 id="sum-form-heading" class="text-lg font-bold text-ink">ثبت خلاصه جدید (FR-23)</h2>
+                    <span class="px-2.5 py-0.5 rounded-full bg-paper border border-ink/10 text-[11px]">پیش‌فرض خصوصی (BR-21)</span>
+                </div>
+
+                <div>
+                    <label for="sum-article" class="block text-xs font-medium text-ink mb-1">مقاله مرتبط</label>
+                    <select id="sum-article" class="w-full rounded-full border border-ink/15 bg-paper/50 px-4 py-2 text-sm"></select>
+                </div>
+                <div>
+                    <label for="sum-title" class="block text-xs font-medium text-ink mb-1">عنوان خلاصه</label>
+                    <input id="sum-title" type="text" placeholder="مثال: جمع‌بندی بخش روش‌شناسی..." class="w-full rounded-2xl border border-ink/15 bg-paper/50 px-4 py-2 text-sm" required />
+                </div>
+                <div>
+                    <label for="sum-content" class="block text-xs font-medium text-ink mb-1">متن خلاصه</label>
+                    <textarea id="sum-content" rows="4" class="w-full rounded-2xl border border-ink/15 bg-paper/50 px-4 py-2 text-sm" required></textarea>
+                </div>
+                <div>
+                    <label for="sum-attachment" class="block text-xs font-medium text-ink mb-1">فایل پیوست خلاصه (PDF/تصویر/متن تا ۱۰MB — FR-25 / FR-40)</label>
+                    <input id="sum-attachment" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.txt" class="w-full rounded-2xl border border-ink/15 bg-paper/40 px-3 py-1.5 text-xs" />
+                </div>
+
+                <div class="flex items-center justify-end gap-2">
+                    <button id="sum-cancel-edit" type="button" class="hidden px-4 py-2 rounded-full border border-ink/15 text-xs cursor-pointer">انصراف</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-ink text-cream text-xs sm:text-sm font-medium cursor-pointer">ذخیره خلاصه</button>
+                </div>
+            </form>
+
+            <div id="summaries-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Notes Column -->
+        <div class="lg:col-span-6 space-y-5">
+            <form id="note-form" class="paper-card rounded-3xl p-5 sm:p-6 space-y-4" novalidate>
+                <input type="hidden" id="note-edit-id" value="" />
+                <div class="flex items-center justify-between">
+                    <h2 id="note-form-heading" class="text-lg font-bold text-ink">ثبت یادداشت شخصی (FR-26)</h2>
+                    <span class="px-2.5 py-0.5 rounded-full bg-white border border-ink/10 text-[11px]">پیش‌فرض خصوصی</span>
+                </div>
+
+                <div>
+                    <label for="note-article" class="block text-xs font-medium text-ink mb-1">مقاله مرتبط</label>
+                    <select id="note-article" class="w-full rounded-full border border-ink/15 bg-white px-4 py-2 text-sm"></select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label for="note-title" class="block text-xs font-medium text-ink mb-1">عنوان یادداشت</label>
+                        <input id="note-title" type="text" class="w-full rounded-2xl border border-ink/15 bg-white px-4 py-2 text-sm" required />
+                    </div>
+                    <div>
+                        <label for="note-page" class="block text-xs font-medium text-ink mb-1">شماره صفحه</label>
+                        <input id="note-page" type="number" min="1" value="1" class="w-full rounded-2xl border border-ink/15 bg-white px-3 py-2 text-sm" />
+                    </div>
+                </div>
+                <div>
+                    <label for="note-section" class="block text-xs font-medium text-ink mb-1">بخش مقاله (اختیاری)</label>
+                    <input id="note-section" type="text" placeholder="مثال: بخش ۲ - یافته‌ها" class="w-full rounded-2xl border border-ink/15 bg-white px-4 py-2 text-sm" />
+                </div>
+                <div>
+                    <label for="note-content" class="block text-xs font-medium text-ink mb-1">متن یادداشت</label>
+                    <textarea id="note-content" rows="4" class="w-full rounded-2xl border border-ink/15 bg-white px-4 py-2 text-sm" required></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2">
+                    <button id="note-cancel-edit" type="button" class="hidden px-4 py-2 rounded-full border border-ink/15 text-xs bg-white cursor-pointer">انصراف</button>
+                    <button type="submit" class="px-5 py-2 rounded-full bg-gold border border-amber-700/20 text-ink text-xs sm:text-sm font-semibold cursor-pointer">ذخیره یادداشت</button>
+                </div>
+            </form>
+
+            <div id="notes-list" class="space-y-3"></div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/summaries.js" asp-append-version="true"></script>
+}

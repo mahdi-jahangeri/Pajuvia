@@ -1,0 +1,125 @@
+@{
+    ViewData["Title"] = "مطالعه مقاله و حاشیه‌نویسی متصل به متن";
+    var articleId = ViewBag.ArticleId as string ?? "";
+}
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6" data-article-id="@articleId" id="reader-root">
+    <!-- Top Article Header & Reading Status Chevron Bar -->
+    <div class="bg-white rounded-3xl border border-ink/10 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 text-xs text-ink/65">
+                    <a asp-controller="Articles" asp-action="Index" class="underline hover:text-ink">کتابخانه مقالات</a>
+                    <span>/</span>
+                    <span id="reader-category-badge" class="px-2.5 py-0.5 rounded-full bg-paper border border-ink/10 text-ink">—</span>
+                    <span id="reader-doi-badge" class="font-mono text-[11px]" dir="ltr"></span>
+                </div>
+                <h1 id="reader-title" class="text-xl sm:text-2xl font-bold text-ink leading-snug">در حال بارگذاری مقاله...</h1>
+                <p id="reader-authors" class="text-xs sm:text-sm text-ink/70"></p>
+            </div>
+
+            <!-- Controlled File Access & Version Selector (FR-41, FR-59, BR-36, BR-37) -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <label for="reader-version-select" class="text-xs text-ink/70">نسخه فایل:</label>
+                <select id="reader-version-select" class="rounded-full border border-ink/15 bg-paper px-3 py-1.5 text-xs font-medium text-ink focus:outline-none"></select>
+                <button id="reader-download-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-paper border border-ink/15 text-xs hover:bg-ink hover:text-cream transition-colors cursor-pointer">
+                    پیش‌نمایش / دریافت فایل
+                </button>
+            </div>
+        </div>
+
+        <!-- 3-Step Reading Status Chevron Bar (FR-20, FR-22, BR-18) + Bookmark (FR-54) -->
+        <div class="pt-3 border-t border-ink/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+                <span class="block text-[11px] font-medium text-ink/60">وضعیت مطالعه شخصی شما (FR-20 · مستقل برای هر پژوهشگر BR-16)</span>
+                <div id="reader-status-chevrons" class="inline-flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-status-btn="Queued" class="px-4 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer">۱. در صف مطالعه</button>
+                    <span class="text-ink/35 text-xs">←</span>
+                    <button type="button" data-status-btn="Reading" class="px-4 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer">۲. در حال مطالعه</button>
+                    <span class="text-ink/35 text-xs">←</span>
+                    <button type="button" data-status-btn="Completed" class="px-4 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer">۳. تمام‌شده</button>
+                </div>
+            </div>
+
+            <form id="reader-bookmark-form" class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-ink/65">نشانه مطالعه (FR-54): صفحه</span>
+                <input id="reader-bookmark-page" type="number" min="1" value="1" class="w-16 rounded-full border border-ink/15 bg-paper px-2.5 py-1 text-center" />
+                <input id="reader-bookmark-section" type="text" placeholder="نام بخش..." class="w-40 rounded-full border border-ink/15 bg-paper px-3 py-1" />
+                <button type="submit" class="px-3.5 py-1 rounded-full bg-ink text-cream cursor-pointer">ثبت موقعیت</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Reader Grid: Flat Crisp Paper Surface (LEFT/RIGHT) + Annotations & Notes Sidebar -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Reading Surface (NO 3D transforms, crisp DOM Range selection for FR-56..59) -->
+        <div class="lg:col-span-8 space-y-4">
+            <!-- Sticky Selection Action Toolbar (Never clipped by overflow-hidden) -->
+            <div class="sticky top-18 z-30 bg-white/95 backdrop-blur-md rounded-2xl border border-ink/15 p-3.5 shadow-sm space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs text-ink/75">
+                        <span class="font-bold text-ink">ابزار حاشیه‌نویسی متنی (FR-56..59):</span>
+                        <span id="reader-selection-preview" class="text-ink/65">بخشی از متن مقاله زیر را با موس انتخاب کنید...</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" data-ann-action="Highlight" data-ann-color="gold" class="px-3 py-1 rounded-full bg-gold border border-amber-700/20 text-xs font-medium hover:brightness-95 cursor-pointer">هایلایت زرد</button>
+                        <button type="button" data-ann-action="Highlight" data-ann-color="sage" class="px-3 py-1 rounded-full bg-sage border border-lime-800/20 text-xs font-medium hover:brightness-95 cursor-pointer">هایلایت سبز</button>
+                        <button type="button" data-ann-action="Highlight" data-ann-color="sky" class="px-3 py-1 rounded-full bg-sky border border-sky-deep text-xs font-medium hover:brightness-95 cursor-pointer">هایلایت آبی</button>
+                        <button type="button" data-ann-action="Underline" class="px-3 py-1 rounded-full bg-white border border-terracotta text-xs font-medium underline decoration-terracotta decoration-2 cursor-pointer">زیرخط</button>
+                        <button type="button" data-ann-action="TextNote" class="px-3 py-1 rounded-full bg-ink text-cream text-xs font-medium cursor-pointer">+ یادداشت روی انتخاب</button>
+                    </div>
+                </div>
+
+                <!-- Inline TextNote input when user clicks "+ یادداشت روی انتخاب" -->
+                <div id="reader-note-compose" class="hidden pt-2 border-t border-ink/10 flex flex-col sm:flex-row gap-2">
+                    <input id="reader-note-input" type="text" placeholder="متن یادداشت متصل به این بخش را بنویسید..." class="flex-1 rounded-full border border-ink/15 bg-paper px-4 py-1.5 text-xs focus:outline-none focus:border-ink" />
+                    <button id="reader-note-save-btn" type="button" class="px-4 py-1.5 rounded-full bg-ink text-cream text-xs font-medium cursor-pointer">ثبت یادداشت متنی</button>
+                    <button id="reader-note-cancel-btn" type="button" class="px-3 py-1.5 rounded-full border border-ink/15 text-xs cursor-pointer">انصراف</button>
+                </div>
+            </div>
+
+            <!-- Flat Paper Reading Canvas -->
+            <article id="reader-paper-surface" class="paper-card paper-dots rounded-3xl p-6 sm:p-10 space-y-8 leading-[1.95] text-[15px] sm:text-base text-ink">
+                <!-- Sections and paragraphs injected by reader.js -->
+            </article>
+        </div>
+
+        <!-- Annotations, Version Mismatch Warnings & Quick Summaries Sidebar -->
+        <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
+            <!-- Unresolved Version Mismatch Box (BR-37) -->
+            <div id="reader-unresolved-box" class="hidden rounded-3xl bg-gold/55 border border-amber-700/30 p-5 space-y-2">
+                <h2 class="text-sm font-bold text-ink">هشدار عدم تطابق نسخه فایل (BR-37)</h2>
+                <p class="text-xs text-ink/80 leading-relaxed">
+                    حاشیه‌نویسی‌های زیر مربوط به نسخه دیگری از فایل مقاله هستند و موقعیت دقیق آنها در این نسخه بدون حدس‌زدن قابل بازیابی نیست:
+                </p>
+                <div id="reader-unresolved-list" class="space-y-2 pt-1"></div>
+            </div>
+
+            <!-- Active Annotations List (FR-60) -->
+            <div class="bg-white rounded-3xl border border-ink/10 p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-ink/10 pb-2.5">
+                    <div>
+                        <h2 class="text-sm font-bold text-ink">حاشیه‌نویسی‌های این نسخه (FR-60)</h2>
+                        <span class="text-[11px] text-ink/55">پیش‌فرض خصوصی متعلق به ایجادکننده (BR-35)</span>
+                    </div>
+                    <span id="reader-ann-count" class="px-2.5 py-0.5 rounded-full bg-paper text-xs font-bold">0</span>
+                </div>
+                <div id="reader-annotations-list" class="space-y-2.5 max-h-[420px] overflow-y-auto thin-scroll"></div>
+            </div>
+
+            <!-- Quick Links to Summary / Evaluation / Share -->
+            <div class="bg-paper rounded-3xl border border-ink/10 p-5 space-y-3 text-xs">
+                <h3 class="font-bold text-ink">ادامه کار روی این مقاله</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <a asp-controller="Summaries" asp-action="Index" class="px-3 py-2 rounded-xl bg-white border border-ink/10 text-center hover:bg-ink hover:text-cream transition-colors">ثبت خلاصه و یادداشت</a>
+                    <a asp-controller="Shares" asp-action="Index" class="px-3 py-2 rounded-xl bg-white border border-ink/10 text-center hover:bg-ink hover:text-cream transition-colors">اشتراک‌گذاری و نظر</a>
+                    <a asp-controller="ResearchAnalysis" asp-action="Index" class="col-span-2 px-3 py-2 rounded-xl bg-white border border-ink/10 text-center hover:bg-ink hover:text-cream transition-colors">ارزیابی انتقادی، ثبت شاهد و مقایسه</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/reader.js" asp-append-version="true"></script>
+}
