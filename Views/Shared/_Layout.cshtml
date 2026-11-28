@@ -44,33 +44,33 @@
                 </a>
 
                 <!-- Desktop Navigation -->
-                <nav aria-label="ناوبری اصلی سامانه" class="hidden xl:flex items-center gap-1 text-[13px]">
-                    <a asp-controller="Home" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("Home")">خانه</a>
-                    <a asp-controller="Articles" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("Articles", "Index")">کتابخانه</a>
-                    <a asp-controller="Articles" asp-action="Create" class="px-3 py-1.5 rounded-full transition-colors @NavClass("Articles", "Create")">ثبت / DOI</a>
-                    <a asp-controller="ExternalSearch" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("ExternalSearch")">OpenAlex</a>
-                    <a asp-controller="ReadingList" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("ReadingList")">فهرست مطالعه</a>
-                    <a asp-controller="Summaries" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("Summaries")">خلاصه و یادداشت</a>
-                    <a asp-controller="Shares" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("Shares")">اشتراک و نظر</a>
-                    <a asp-controller="ResearchAnalysis" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors @NavClass("ResearchAnalysis")">ارزیابی و مقایسه</a>
-                    <a id="pj-nav-admin" asp-controller="Admin" asp-action="Index" class="px-3 py-1.5 rounded-full transition-colors border border-ink/15 @NavClass("Admin")">پنل مدیر</a>
+                <nav aria-label="ناوبری اصلی سامانه" class="hidden xl:flex items-center gap-0.5 text-xs whitespace-nowrap">
+                    <a asp-controller="Home" asp-action="Index" class="px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors @NavClass("Home")">خانه</a>
+                    <a asp-controller="Articles" asp-action="Index" class="px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors @NavClass("Articles", "Index")">کتابخانه</a>
+                    <a asp-controller="Articles" asp-action="Create" class="px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors @NavClass("Articles", "Create")">ثبت / DOI</a>
+                    <a asp-controller="ExternalSearch" asp-action="Index" class="px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors @NavClass("ExternalSearch")">OpenAlex</a>
+                    <a asp-controller="ReadingList" asp-action="Index" class="px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors @NavClass("ReadingList")">فهرست مطالعه</a>
+                    <a asp-controller="Summaries" asp-action="Index" class="px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors @NavClass("Summaries")">خلاصه‌ها</a>
+                    <a asp-controller="Shares" asp-action="Index" class="px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors @NavClass("Shares")">اشتراک‌ها</a>
+                    <a asp-controller="ResearchAnalysis" asp-action="Index" class="px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors @NavClass("ResearchAnalysis")">ارزیابی و مقایسه</a>
+                    <a id="pj-nav-admin" asp-controller="Admin" asp-action="Index" class="px-2.5 py-1.5 rounded-full whitespace-nowrap transition-colors border border-ink/15 @NavClass("Admin")">پنل مدیر</a>
                 </nav>
 
                 <!-- Session Role Switcher & Actions -->
-                <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
                     <div class="hidden sm:flex items-center gap-1.5 bg-paper border border-ink/10 rounded-full px-2.5 py-1">
-                        <span id="pj-role-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sage text-ink">پژوهشگر</span>
+                        <span id="pj-role-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sage text-ink whitespace-nowrap">پژوهشگر</span>
                         <label for="pj-user-switcher" class="sr-only">تغییر کاربر فعال آزمایشی</label>
-                        <select id="pj-user-switcher" class="bg-transparent text-xs font-medium text-ink focus:outline-none cursor-pointer max-w-[140px]">
+                        <select id="pj-user-switcher" class="bg-transparent text-xs font-medium text-ink focus:outline-none cursor-pointer max-w-[130px] truncate">
                             <!-- Populated by ui.js -->
                         </select>
                     </div>
 
-                    <a asp-controller="Account" asp-action="Auth" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-ink/15 bg-white hover:bg-paper transition-colors @NavClass("Account")">
+                    <a asp-controller="Account" asp-action="Auth" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap transition-colors @(string.Equals(ctrl, "Account", StringComparison.OrdinalIgnoreCase) ? "bg-ink text-cream border-ink" : "bg-white text-ink border-ink/15 hover:bg-paper")">
                         <span id="pj-auth-label">حساب کاربری</span>
                     </a>
 
-                    <button id="pj-reset-btn" type="button" title="بازنشانی داده‌های نمونه JSON" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-full text-[11px] font-medium text-ink/70 hover:text-ink hover:bg-ink/5 border border-ink/10 transition-colors cursor-pointer">
+                    <button id="pj-reset-btn" type="button" title="بازنشانی داده‌های نمونه JSON" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-full text-[11px] font-medium text-ink/70 hover:text-ink hover:bg-ink/5 border border-ink/10 whitespace-nowrap transition-colors cursor-pointer">
                         بازنشانی JSON
                     </button>
 
