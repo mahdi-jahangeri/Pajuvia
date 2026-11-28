@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pajuvia.ir/schemas/pajuvia-db.schema.json",
+  "title": "Pajuvia Locked Data Schema (Phase 2 Final Contract)",
+  "description": "ساختار نهایی و قفل‌شده داده‌های سامانه پژوویا (مبتنی بر ۱۹ موجودیت سند فاز اول) برای حفظ یکپارچگی تا فاز پنجم",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "users",
+    "categories",
+    "tags",
+    "articles",
+    "articleTags",
+    "articleFiles",
+    "userArticles",
+    "summaries",
+    "summaryAttachments",
+    "notes",
+    "textAnnotations",
+    "articleShares",
+    "sharedContentPermissions",
+    "comments",
+    "evaluations",
+    "evidenceAnnotations",
+    "comparisonProjects",
+    "comparisonItems",
+    "activityLogs",
+    "notifications"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "users": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "fullName", "email", "role", "isActive", "affiliation", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "fullName": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "role": { "type": "string", "enum": ["Researcher", "Admin"] },
+          "isActive": { "type": "boolean" },
+          "affiliation": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "slug", "description", "colorToken", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "slug": { "type": "string" },
+          "description": { "type": "string" },
+          "colorToken": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "ownerUserId", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "ownerUserId": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "articles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "authors", "year", "doi", "journal", "abstract", "categoryId", "createdByUserId", "isDeleted", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "authors": { "type": "array", "items": { "type": "string" } },
+          "year": { "type": "integer" },
+          "doi": { "type": ["string", "null"] },
+          "journal": { "type": "string" },
+          "abstract": { "type": "string" },
+          "categoryId": { "type": "string" },
+          "createdByUserId": { "type": "string" },
+          "currentFileVersionId": { "type": ["string", "null"] },
+          "isDeleted": { "type": "boolean" },
+          "deletedAt": { "type": ["string", "null"], "format": "date-time" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "articleTags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "articleId", "tagId", "assignedByUserId", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "articleId": { "type": "string" },
+          "tagId": { "type": "string" },
+          "assignedByUserId": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "articleFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "articleId", "versionNumber", "fileName", "fileType", "fileSizeBytes", "isPrimary", "uploadedByUserId", "uploadedAt", "fullTextSections"],
+        "properties": {
+          "id": { "type": "string" },
+          "articleId": { "type": "string" },
+          "versionNumber": { "type": "integer", "minimum": 1 },
+          "fileName": { "type": "string" },
+          "fileType": { "type": "string" },
+          "fileSizeBytes": { "type": "integer" },
+          "externalUrl": { "type": ["string", "null"] },
+          "isPrimary": { "type": "boolean" },
+          "uploadedByUserId": { "type": "string" },
+          "uploadedAt": { "type": "string", "format": "date-time" },
+          "fullTextSections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["sectionId", "pageNumber", "heading", "paragraphs"],
+              "properties": {
+                "sectionId": { "type": "string" },
+                "pageNumber": { "type": "integer", "minimum": 1 },
+                "heading": { "type": "string" },
+                "paragraphs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "text"],
+                    "properties": {
+                      "id": { "type": "string" },
+                      "text": { "type": "string" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "userArticles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "userId", "articleId", "readingStatus", "lastPageNumber", "lastSectionHeading", "addedAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "userId": { "type": "string" },
+          "articleId": { "type": "string" },
+          "readingStatus": { "type": "string", "enum": ["Queued", "Reading", "Completed"] },
+          "lastPageNumber": { "type": "integer", "minimum": 1 },
+          "lastSectionHeading": { "type": "string" },
+          "addedAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "summaries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "articleId", "authorUserId", "title", "content", "isPrivate", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "articleId": { "type": "string" },
+          "authorUserId": { "type": "string" },
+          "title": { "type": "string" },
+          "content": { "type": "string" },
+          "isPrivate": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "summaryAttachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "summaryId", "fileName", "fileType", "fileSizeBytes", "uploadedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "summaryId": { "type": "string" },
+          "fileName": { "type": "string" },
+          "fileType": { "type": "string" },
+          "fileSizeBytes": { "type": "integer" },
+          "uploadedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "articleId", "authorUserId", "title", "content", "pageNumber", "sectionLabel", "isPrivate", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "articleId": { "type": "string" },
+          "authorUserId": { "type": "string" },
+          "title": { "type": "string" },
+          "content": { "type": "string" },
+          "pageNumber": { "type": "integer" },
+          "sectionLabel": { "type": "string" },
+          "isPrivate": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "textAnnotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "articleId", "articleFileId", "fileVersionNumber", "authorUserId", "type", "pageNumber", "sectionId", "paragraphId", "startOffset", "endOffset", "selectedText", "color", "isPrivate", "isLocationUnresolved", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "articleId": { "type": "string" },
+          "articleFileId": { "type": "string" },
+          "fileVersionNumber": { "type": "integer" },
+          "authorUserId": { "type": "string" },
+          "type": { "type": "string", "enum": ["Highlight", "Underline", "TextNote"] },
+          "pageNumber": { "type": "integer" },
+          "sectionId": { "type": "string" },
+          "paragraphId": { "type": "string" },
+          "startOffset": { "type": "integer", "minimum": 0 },
+          "endOffset": { "type": "integer", "minimum": 0 },
+          "selectedText": { "type": "string" },
+          "noteText": { "type": ["string", "null"] },
+          "color": { "type": "string" },
+          "isPrivate": { "type": "boolean" },
+          "isLocationUnresolved": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "articleShares": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "articleId", "ownerUserId", "recipientUserId", "permissionLevel", "status", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "articleId": { "type": "string" },
+          "ownerUserId": { "type": "string" },
+          "recipientUserId": { "type": "string" },
+          "permissionLevel": { "type": "string", "enum": ["ViewOnly", "ViewAndComment", "CollaborateAndEdit"] },
+          "status": { "type": "string", "enum": ["Active", "Revoked"] },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "revokedAt": { "type": ["string", "null"], "format": "date-time" }
+        }
+      }
+    },
+    "sharedContentPermissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "articleShareId", "contentType", "contentId", "grantedByUserId", "isAllowed", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "articleShareId": { "type": "string" },
+          "contentType": { "type": "string", "enum": ["Summary", "Note", "TextAnnotation"] },
+          "contentId": { "type": "string" },
+          "grantedByUserId": { "type": "string" },
+          "isAllowed": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "articleId", "targetType", "targetId", "authorUserId", "body", "isStructuredFeedback", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "articleId": { "type": "string" },
+          "targetType": { "type": "string", "enum": ["Article", "Section", "Summary", "Note"] },
+          "targetId": { "type": "string" },
+          "sectionReference": { "type": ["string", "null"] },
+          "authorUserId": { "type": "string" },
+          "body": { "type": "string" },
+          "isStructuredFeedback": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "evaluations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "articleId", "evaluatorUserId", "methodologyScore", "methodologyNotes", "sampleScore", "sampleNotes", "analysisScore", "analysisNotes", "resultsScore", "resultsNotes", "overallVerdict", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "articleId": { "type": "string" },
+          "evaluatorUserId": { "type": "string" },
+          "methodologyScore": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "methodologyNotes": { "type": "string" },
+          "sampleScore": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "sampleNotes": { "type": "string" },
+          "analysisScore": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "analysisNotes": { "type": "string" },
+          "resultsScore": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "resultsNotes": { "type": "string" },
+          "overallVerdict": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "evidenceAnnotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "evaluationId", "articleId", "pageNumber", "sectionLabel", "quoteExcerpt", "claimRelation", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "evaluationId": { "type": "string" },
+          "articleId": { "type": "string" },
+          "pageNumber": { "type": "integer" },
+          "sectionLabel": { "type": "string" },
+          "quoteExcerpt": { "type": "string" },
+          "claimRelation": { "type": "string", "enum": ["Supporting", "Limitation", "Contradicting"] },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "comparisonProjects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "ownerUserId", "title", "researchQuestion", "criteria", "similarities", "differences", "researchGaps", "synthesisConclusion", "createdAt", "updatedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "ownerUserId": { "type": "string" },
+          "title": { "type": "string" },
+          "researchQuestion": { "type": "string" },
+          "criteria": { "type": "array", "items": { "type": "string" } },
+          "similarities": { "type": "string" },
+          "differences": { "type": "string" },
+          "researchGaps": { "type": "string" },
+          "synthesisConclusion": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "comparisonItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "comparisonProjectId", "articleId", "keyFindings", "methodologySummary", "limitations", "addedAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "comparisonProjectId": { "type": "string" },
+          "articleId": { "type": "string" },
+          "keyFindings": { "type": "string" },
+          "methodologySummary": { "type": "string" },
+          "limitations": { "type": "string" },
+          "addedAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "activityLogs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "actorUserId", "actionType", "entityType", "entityId", "metadataSummary", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "actorUserId": { "type": "string" },
+          "actionType": { "type": "string" },
+          "entityType": { "type": "string" },
+          "entityId": { "type": "string" },
+          "metadataSummary": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "notifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "userId", "title", "message", "isRead", "relatedUrl", "createdAt"],
+        "properties": {
+          "id": { "type": "string" },
+          "userId": { "type": "string" },
+          "title": { "type": "string" },
+          "message": { "type": "string" },
+          "isRead": { "type": "boolean" },
+          "relatedUrl": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}

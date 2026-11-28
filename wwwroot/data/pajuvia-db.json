@@ -1,0 +1,904 @@
+{
+  "schemaVersion": "1.0.0",
+  "users": [
+    {
+      "id": "u-1",
+      "fullName": "محمد مهدی جهانگیری",
+      "email": "m.jahangiri@pajuvia.ir",
+      "role": "Researcher",
+      "isActive": true,
+      "affiliation": "دانشکده مهندسی کامپیوتر",
+      "createdAt": "2026-10-01T08:00:00Z"
+    },
+    {
+      "id": "u-2",
+      "fullName": "دکتر سارا احمدی",
+      "email": "sara.ahmadi@pajuvia.ir",
+      "role": "Researcher",
+      "isActive": true,
+      "affiliation": "گروه روش تحقیق و علم‌سنجی",
+      "createdAt": "2026-10-03T09:15:00Z"
+    },
+    {
+      "id": "u-3",
+      "fullName": "علی رضایی",
+      "email": "ali.rezaei@pajuvia.ir",
+      "role": "Researcher",
+      "isActive": true,
+      "affiliation": "پژوهشکده سیستم‌های هوشمند",
+      "createdAt": "2026-10-05T11:30:00Z"
+    },
+    {
+      "id": "u-4",
+      "fullName": "مدیر سامانه پژوویا",
+      "email": "admin@pajuvia.ir",
+      "role": "Admin",
+      "isActive": true,
+      "affiliation": "مدیریت زیرساخت پژوهش",
+      "createdAt": "2026-09-25T07:00:00Z"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-1",
+      "name": "مهندسی نرم‌افزار و معماری وب",
+      "slug": "software-architecture",
+      "description": "مقالات مرتبط با معماری سیستم‌های وب، الگوهای طراحی و نگهداری‌پذیری",
+      "colorToken": "sky",
+      "createdAt": "2026-09-26T08:00:00Z"
+    },
+    {
+      "id": "cat-2",
+      "name": "تعامل انسان و رایانه (HCI)",
+      "slug": "human-computer-interaction",
+      "description": "پژوهش‌های کاربردپذیری، ابزارهای مطالعه دیجیتال و حاشیه‌نویسی متنی",
+      "colorToken": "gold",
+      "createdAt": "2026-09-26T08:10:00Z"
+    },
+    {
+      "id": "cat-3",
+      "name": "علم‌سنجی و سنتز شواهد",
+      "slug": "scientometrics-evidence",
+      "description": "روش‌های مرور نظام‌مند، فراتحلیل و ارزیابی کیفیت روش‌شناسی",
+      "colorToken": "sage",
+      "createdAt": "2026-09-26T08:20:00Z"
+    },
+    {
+      "id": "cat-4",
+      "name": "هوش مصنوعی و بازیابی اطلاعات",
+      "slug": "ai-information-retrieval",
+      "description": "الگوریتم‌های جست‌وجوی معنایی، نمایه‌سازی فراداده و استخراج شواهد",
+      "colorToken": "mauve",
+      "createdAt": "2026-09-26T08:30:00Z"
+    }
+  ],
+  "tags": [
+    {
+      "id": "tag-1",
+      "name": "مرور نظام‌مند",
+      "ownerUserId": "u-1",
+      "createdAt": "2026-10-08T10:00:00Z"
+    },
+    {
+      "id": "tag-2",
+      "name": "حاشیه‌نویسی دیجیتال",
+      "ownerUserId": "u-1",
+      "createdAt": "2026-10-08T10:05:00Z"
+    },
+    {
+      "id": "tag-3",
+      "name": "فصل دوم پایان‌نامه",
+      "ownerUserId": "u-1",
+      "createdAt": "2026-10-09T14:20:00Z"
+    },
+    {
+      "id": "tag-4",
+      "name": "اعتبار روش‌شناسی",
+      "ownerUserId": "u-2",
+      "createdAt": "2026-10-10T09:00:00Z"
+    }
+  ],
+  "articles": [
+    {
+      "id": "art-1",
+      "title": "طراحی ابزارهای حاشیه‌نویسی متصل به متن برای بهبود سنتز شواهد در مطالعه مقالات علمی",
+      "authors": ["S. Ahmadi", "M. Jahangiri", "R. Kiani"],
+      "year": 2025,
+      "doi": "10.1145/3613904.3642123",
+      "journal": "ACM Transactions on Computer-Human Interaction (TOCHI)",
+      "abstract": "این پژوهش تأثیر هایلایت دقیق متنی و اتصال یادداشت به موقعیت پاراگراف و نسخه فایل را بر سرعت بازیابی شواهد و کیفیت سنتز چندمقاله‌ای در پژوهشگران تحصیلات تکمیلی بررسی می‌کند.",
+      "categoryId": "cat-2",
+      "createdByUserId": "u-1",
+      "currentFileVersionId": "af-1-v2",
+      "isDeleted": false,
+      "deletedAt": null,
+      "createdAt": "2026-10-10T09:00:00Z",
+      "updatedAt": "2026-10-20T12:00:00Z"
+    },
+    {
+      "id": "art-2",
+      "title": "معماری‌های سرورمحور در برابر برنامه‌های تک‌صفحه‌ای در سامانه‌های داده-محور دانشگاهی",
+      "authors": ["D. Henderson", "L. Patel"],
+      "year": 2024,
+      "doi": "10.1016/j.jss.2024.111982",
+      "journal": "Journal of Systems and Software",
+      "abstract": "مقایسه تجربی الگوی MVC رندر سمت سرور (مانند ASP.NET Core Razor) و معماری‌های SPA بر پایه معیارهای زمان بارگذاری اولیه، سادگی نگهداری، کنترل دسترسی سمت سرور و امنیت داده‌های پژوهشی.",
+      "categoryId": "cat-1",
+      "createdByUserId": "u-1",
+      "currentFileVersionId": "af-2-v1",
+      "isDeleted": false,
+      "deletedAt": null,
+      "createdAt": "2026-10-12T14:30:00Z",
+      "updatedAt": "2026-10-12T14:30:00Z"
+    },
+    {
+      "id": "art-3",
+      "title": "چارچوب ارزیابی انتقادی ساختاریافته برای جلوگیری از سوگیری در مرورهای ادبیات مهندسی",
+      "authors": ["M. Rahimi", "A. Farhadi", "S. Ahmadi"],
+      "year": 2025,
+      "doi": "10.1007/s10664-025-10511-8",
+      "journal": "Empirical Software Engineering",
+      "abstract": "ارائه یک روبریک چهاربعدی شامل روش‌شناسی، کفایت نمونه، دقت تحلیل و شفافیت نتایج همراه با ثبت شواهد صفحه‌محور برای ارزیابی تکرارپذیر مقالات علمی.",
+      "categoryId": "cat-3",
+      "createdByUserId": "u-2",
+      "currentFileVersionId": "af-3-v1",
+      "isDeleted": false,
+      "deletedAt": null,
+      "createdAt": "2026-10-14T10:15:00Z",
+      "updatedAt": "2026-10-15T16:40:00Z"
+    },
+    {
+      "id": "art-4",
+      "title": "یکپارچه‌سازی فراداده‌های Crossref و OpenAlex برای کشف و رفع تکرار منابع علمی",
+      "authors": ["J. Priem", "K. Chen", "H. Piwowar"],
+      "year": 2024,
+      "doi": "10.1162/qss_a_00298",
+      "journal": "Quantitative Science Studies",
+      "abstract": "بررسی الگوریتم‌های تطبیق شناسه یکتای DOI و تطبیق عنوان/سال انتشار به منظور جلوگیری از ثبت رکوردهای تکراری در کتابخانه‌های پژوهشی.",
+      "categoryId": "cat-4",
+      "createdByUserId": "u-3",
+      "currentFileVersionId": "af-4-v1",
+      "isDeleted": false,
+      "deletedAt": null,
+      "createdAt": "2026-10-16T08:45:00Z",
+      "updatedAt": "2026-10-16T08:45:00Z"
+    },
+    {
+      "id": "art-5",
+      "title": "تحلیل خطاهای رایج در مدیریت مراجع دانشجویی بدون اتصال حاشیه‌نویسی به متن",
+      "authors": ["N. Shirazi"],
+      "year": 2023,
+      "doi": "10.1016/j.compedu.2023.104890",
+      "journal": "Computers & Education",
+      "abstract": "این مقاله به صورت نمونه در وضعیت حذف نرم قرار دارد تا قابلیت بازیابی مقاله توسط مدیر سامانه (FR-50 و BR-13/BR-14) در پنل مدیریت نمایش داده شود.",
+      "categoryId": "cat-2",
+      "createdByUserId": "u-1",
+      "currentFileVersionId": "af-5-v1",
+      "isDeleted": true,
+      "deletedAt": "2026-10-22T17:10:00Z",
+      "createdAt": "2026-10-05T11:00:00Z",
+      "updatedAt": "2026-10-22T17:10:00Z"
+    }
+  ],
+  "articleTags": [
+    {
+      "id": "at-1",
+      "articleId": "art-1",
+      "tagId": "tag-2",
+      "assignedByUserId": "u-1",
+      "createdAt": "2026-10-10T09:10:00Z"
+    },
+    {
+      "id": "at-2",
+      "articleId": "art-1",
+      "tagId": "tag-3",
+      "assignedByUserId": "u-1",
+      "createdAt": "2026-10-10T09:12:00Z"
+    },
+    {
+      "id": "at-3",
+      "articleId": "art-2",
+      "tagId": "tag-3",
+      "assignedByUserId": "u-1",
+      "createdAt": "2026-10-12T14:40:00Z"
+    },
+    {
+      "id": "at-4",
+      "articleId": "art-3",
+      "tagId": "tag-1",
+      "assignedByUserId": "u-1",
+      "createdAt": "2026-10-15T11:00:00Z"
+    },
+    {
+      "id": "at-5",
+      "articleId": "art-3",
+      "tagId": "tag-4",
+      "assignedByUserId": "u-2",
+      "createdAt": "2026-10-15T12:00:00Z"
+    }
+  ],
+  "articleFiles": [
+    {
+      "id": "af-1-v1",
+      "articleId": "art-1",
+      "versionNumber": 1,
+      "fileName": "Text_Anchored_Annotation_v1_Preprint.pdf",
+      "fileType": "application/pdf",
+      "fileSizeBytes": 1482040,
+      "externalUrl": null,
+      "isPrimary": false,
+      "uploadedByUserId": "u-1",
+      "uploadedAt": "2026-10-10T09:00:00Z",
+      "fullTextSections": [
+        {
+          "sectionId": "sec-1",
+          "pageNumber": 1,
+          "heading": "۱. مقدمه و بیان مسئله",
+          "paragraphs": [
+            {
+              "id": "p-1-1",
+              "text": "در مطالعه تحلیلی مقالات علمی، گسستگی میان متن اصلی مقاله و یادداشت‌های پژوهشگر در فایل‌های جداگانه باعث کاهش دقت استناددهی می‌شود. پژوهشگران هنگام نگارش پیشینه پژوهش نیازمند دسترسی فوری به جمله مرجع هستند."
+            }
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "pageNumber": 2,
+          "heading": "۲. طراحی آزمایش و یافته‌های اولیه (نسخه پیش‌چاپ)",
+          "paragraphs": [
+            {
+              "id": "p-1-2",
+              "text": "در نسخه اولیه این آزمایش، ۳۶ دانشجوی تحصیلات تکمیلی دو ابزار مطالعه را مقایسه کردند و زمان بازیابی شواهد در ابزار متصل به متن ۴۲ درصد کاهش یافت."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "af-1-v2",
+      "articleId": "art-1",
+      "versionNumber": 2,
+      "fileName": "Text_Anchored_Annotation_v2_Published.pdf",
+      "fileType": "application/pdf",
+      "fileSizeBytes": 1845120,
+      "externalUrl": "https://dl.acm.org/doi/10.1145/3613904.3642123",
+      "isPrimary": true,
+      "uploadedByUserId": "u-1",
+      "uploadedAt": "2026-10-20T12:00:00Z",
+      "fullTextSections": [
+        {
+          "sectionId": "sec-1",
+          "pageNumber": 1,
+          "heading": "۱. مقدمه و بیان مسئله",
+          "paragraphs": [
+            {
+              "id": "p-1-1",
+              "text": "در مطالعه تحلیلی مقالات علمی، گسستگی میان متن اصلی مقاله و یادداشت‌های پژوهشگر در فایل‌های جداگانه باعث کاهش دقت استناددهی می‌شود. پژوهشگران هنگام نگارش پیشینه پژوهش نیازمند دسترسی فوری به جمله مرجع هستند."
+            },
+            {
+              "id": "p-1-1b",
+              "text": "اتصال مستقیم هایلایت، زیرخط و یادداشت متنی به شماره نسخه فایل و محدوده دقیق کاراکترها سبب می‌شود هنگام بازبینی مقاله در مراحل بعدی، زمینه استدلال پژوهشگر بدون ابهام بازسازی گردد."
+            }
+          ]
+        },
+        {
+          "sectionId": "sec-2",
+          "pageNumber": 2,
+          "heading": "۲. روش‌شناسی و نمونه آماری (نسخه نهایی)",
+          "paragraphs": [
+            {
+              "id": "p-1-2",
+              "text": "این مطالعه روی ۴۸ پژوهشگر در دو گروه همگن به مدت شش هفته انجام شد. گروه آزمون از محیط خواندن مسطح با انتخاب مستقیم متن و یادداشت حاشیه‌ای استفاده کرد و گروه کنترل از یادداشت‌نویسی در ویرایشگر مجزا بهره برد."
+            },
+            {
+              "id": "p-1-3",
+              "text": "یافته‌ها نشان داد که نرخ خطای نقل‌قول نادرست در گروه آزمون از ۱۸ درصد به کمتر از ۴ درصد کاهش یافته است و کیفیت سنتز میان‌متنی بهبود معناداری داشته است."
+            }
+          ]
+        },
+        {
+          "sectionId": "sec-3",
+          "pageNumber": 3,
+          "heading": "۳. محدودیت‌ها و جمع‌بندی",
+          "paragraphs": [
+            {
+              "id": "p-1-4",
+              "text": "در صورت جایگزینی فایل مقاله با نسخه جدیدی که ساختار بندهای آن تغییر کرده است، سامانه نباید موقعیت حاشیه‌نویسی‌های قدیمی را به صورت حدسی روی متن جدید بنشاند؛ بلکه باید عدم تطابق نسخه را به روشنی اعلام کند."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "af-2-v1",
+      "articleId": "art-2",
+      "versionNumber": 1,
+      "fileName": "SSR_vs_SPA_Academic_Systems.pdf",
+      "fileType": "application/pdf",
+      "fileSizeBytes": 2150400,
+      "externalUrl": null,
+      "isPrimary": true,
+      "uploadedByUserId": "u-1",
+      "uploadedAt": "2026-10-12T14:30:00Z",
+      "fullTextSections": [
+        {
+          "sectionId": "sec-2-1",
+          "pageNumber": 1,
+          "heading": "۱. مقایسه معماری MVC سرورمحور و SPA",
+          "paragraphs": [
+            {
+              "id": "p-2-1",
+              "text": "در سامانه‌های سازمانی و دانشگاهی که امنیت مجوزهای دسترسی، ردیابی خطاها و یکپارچگی ViewModel اهمیت بالایی دارد، الگوی ASP.NET Core MVC همراه با Razor Views سربار نگهداری کمتری نسبت به مدیریت دو مخزن مجزای کلاینت و سرور ایجاد می‌کند."
+            },
+            {
+              "id": "p-2-2",
+              "text": "استفاده از Tailwind CSS در کنار صفحات .cshtml امکان طراحی رابط واکنش‌گرا و دقیق را بدون پیچیدگی باندلرهای سنگین کلاینت فراهم می‌سازد."
+            }
+          ]
+        },
+        {
+          "sectionId": "sec-2-2",
+          "pageNumber": 2,
+          "heading": "۲. نتایج ارزیابی کنترل دسترسی",
+          "paragraphs": [
+            {
+              "id": "p-2-3",
+              "text": "بررسی ۲۴ سامانه نشان داد که اتکا به پنهان‌کردن دکمه‌ها در سمت کلاینت یکی از آسیب‌پذیری‌های رایج است و مجوزدهی همیشه باید در لایه Controller و Service سمت سرور اعمال شود."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "af-3-v1",
+      "articleId": "art-3",
+      "versionNumber": 1,
+      "fileName": "Critical_Appraisal_Framework_2025.pdf",
+      "fileType": "application/pdf",
+      "fileSizeBytes": 1620000,
+      "externalUrl": null,
+      "isPrimary": true,
+      "uploadedByUserId": "u-2",
+      "uploadedAt": "2026-10-14T10:15:00Z",
+      "fullTextSections": [
+        {
+          "sectionId": "sec-3-1",
+          "pageNumber": 1,
+          "heading": "۱. چهار محور ارزیابی انتقادی",
+          "paragraphs": [
+            {
+              "id": "p-3-1",
+              "text": "ارزیابی انتقادی مقاله نباید به یک نمره کلی خلاصه شود؛ بلکه باید معیارهای شفافیت روش‌شناسی، تناسب حجم و روش نمونه‌گیری، استحکام تحلیل داده‌ها و انطباق نتایج با شواهد را به صورت جداگانه ثبت کرد."
+            },
+            {
+              "id": "p-3-2",
+              "text": "پیوند دادن هر امتیاز ارزیابی به نقل‌قول مستقیم و شماره صفحه در مقاله، قابلیت بازبینی همتا را افزایش داده و قضاوت‌های سلیقه‌ای را کاهش می‌دهد."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "af-4-v1",
+      "articleId": "art-4",
+      "versionNumber": 1,
+      "fileName": "Crossref_OpenAlex_Metadata_Deduplication.pdf",
+      "fileType": "application/pdf",
+      "fileSizeBytes": 1340000,
+      "externalUrl": null,
+      "isPrimary": true,
+      "uploadedByUserId": "u-3",
+      "uploadedAt": "2026-10-16T08:45:00Z",
+      "fullTextSections": [
+        {
+          "sectionId": "sec-4-1",
+          "pageNumber": 1,
+          "heading": "۱. یکپارچه‌سازی داده‌های بیرونی با نظارت انسان",
+          "paragraphs": [
+            {
+              "id": "p-4-1",
+              "text": "پاسخ‌های دریافتی از سرویس‌های عمومی مانند Crossref و OpenAlex گاهی دارای ناهمگونی در نگارش نام نویسندگان یا نبود چکیده هستند. بنابراین داده‌های خارجی باید ابتدا به عنوان پیشنهاد به پژوهشگر نمایش داده شوند و پس از تأیید نهایی ثبت گردند."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "af-5-v1",
+      "articleId": "art-5",
+      "versionNumber": 1,
+      "fileName": "Legacy_Reference_Errors_2023.pdf",
+      "fileType": "application/pdf",
+      "fileSizeBytes": 980000,
+      "externalUrl": null,
+      "isPrimary": true,
+      "uploadedByUserId": "u-1",
+      "uploadedAt": "2026-10-05T11:00:00Z",
+      "fullTextSections": [
+        {
+          "sectionId": "sec-5-1",
+          "pageNumber": 1,
+          "heading": "۱. مقدمه",
+          "paragraphs": [
+            {
+              "id": "p-5-1",
+              "text": "محتوای نمونه برای مقاله حذف‌نرم‌شده جهت آزمون بازیابی در پنل مدیریت."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "userArticles": [
+    {
+      "id": "ua-1",
+      "userId": "u-1",
+      "articleId": "art-1",
+      "readingStatus": "Reading",
+      "lastPageNumber": 2,
+      "lastSectionHeading": "۲. روش‌شناسی و نمونه آماری (نسخه نهایی)",
+      "addedAt": "2026-10-10T09:05:00Z",
+      "updatedAt": "2026-10-21T16:20:00Z"
+    },
+    {
+      "id": "ua-2",
+      "userId": "u-1",
+      "articleId": "art-2",
+      "readingStatus": "Completed",
+      "lastPageNumber": 2,
+      "lastSectionHeading": "۲. نتایج ارزیابی کنترل دسترسی",
+      "addedAt": "2026-10-12T15:00:00Z",
+      "updatedAt": "2026-10-18T11:10:00Z"
+    },
+    {
+      "id": "ua-3",
+      "userId": "u-1",
+      "articleId": "art-3",
+      "readingStatus": "Queued",
+      "lastPageNumber": 1,
+      "lastSectionHeading": "۱. چهار محور ارزیابی انتقادی",
+      "addedAt": "2026-10-15T11:00:00Z",
+      "updatedAt": "2026-10-15T11:00:00Z"
+    },
+    {
+      "id": "ua-4",
+      "userId": "u-2",
+      "articleId": "art-1",
+      "readingStatus": "Completed",
+      "lastPageNumber": 3,
+      "lastSectionHeading": "۳. محدودیت‌ها و جمع‌بندی",
+      "addedAt": "2026-10-11T10:00:00Z",
+      "updatedAt": "2026-10-19T09:45:00Z"
+    },
+    {
+      "id": "ua-5",
+      "userId": "u-2",
+      "articleId": "art-3",
+      "readingStatus": "Completed",
+      "lastPageNumber": 1,
+      "lastSectionHeading": "۱. چهار محور ارزیابی انتقادی",
+      "addedAt": "2026-10-14T10:20:00Z",
+      "updatedAt": "2026-10-14T18:00:00Z"
+    },
+    {
+      "id": "ua-6",
+      "userId": "u-3",
+      "articleId": "art-4",
+      "readingStatus": "Reading",
+      "lastPageNumber": 1,
+      "lastSectionHeading": "۱. یکپارچه‌سازی داده‌های بیرونی با نظارت انسان",
+      "addedAt": "2026-10-16T08:50:00Z",
+      "updatedAt": "2026-10-17T13:15:00Z"
+    }
+  ],
+  "summaries": [
+    {
+      "id": "sum-1",
+      "articleId": "art-1",
+      "authorUserId": "u-1",
+      "title": "خلاصه اجرایی و یافته‌های کلیدی حاشیه‌نویسی",
+      "content": "نویسندگان با آزمایش کنترل‌شده روی ۴۸ پژوهشگر نشان دادند که اتصال حاشیه‌نویسی به محدوده دقیق کاراکترها و نسخه فایل، خطای استناددهی را از ۱۸٪ به زیر ۴٪ می‌رساند. نکته کلیدی برای طراحی سامانه پژوویا پرهیز از حدس‌زدن موقعیت هنگام تغییر نسخه فایل است.",
+      "isPrivate": true,
+      "createdAt": "2026-10-20T18:00:00Z",
+      "updatedAt": "2026-10-20T18:30:00Z"
+    },
+    {
+      "id": "sum-2",
+      "articleId": "art-2",
+      "authorUserId": "u-1",
+      "title": "دلایل انتخاب معماری سرورمحور MVC برای پروژه‌های علمی",
+      "content": "مقاله اثبات می‌کند که برای سامانه‌های دارای قواعد مجوزدهی پیچیده (مانند تفکیک محتوای خصوصی و اشتراکی)، کنترل دسترسی سمت سرور در ASP.NET Core MVC اطمینان و پایداری بیشتری نسبت به معماری‌های جداگانه دارد.",
+      "isPrivate": true,
+      "createdAt": "2026-10-18T11:30:00Z",
+      "updatedAt": "2026-10-18T11:30:00Z"
+    }
+  ],
+  "summaryAttachments": [
+    {
+      "id": "sa-1",
+      "summaryId": "sum-1",
+      "fileName": "Annotation_Comparison_Chart.png",
+      "fileType": "image/png",
+      "fileSizeBytes": 245760,
+      "uploadedAt": "2026-10-20T18:10:00Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "note-1",
+      "articleId": "art-1",
+      "authorUserId": "u-1",
+      "title": "نکته پیاده‌سازی انتخاب متن",
+      "content": "برای دقیق ماندن انتخاب متن در مرورگر، سطح مطالعه نباید هیچ تبدیل سه‌بعدی CSS (مثل rotateY) داشته باشد تا Range و offsetها دقیق بمانند.",
+      "pageNumber": 2,
+      "sectionLabel": "۲. روش‌شناسی و نمونه آماری (نسخه نهایی)",
+      "isPrivate": true,
+      "createdAt": "2026-10-21T09:00:00Z",
+      "updatedAt": "2026-10-21T09:00:00Z"
+    },
+    {
+      "id": "note-2",
+      "articleId": "art-3",
+      "authorUserId": "u-2",
+      "title": "تطبیق معیارهای روبریک با پژوویا",
+      "content": "هر چهار معیار (روش‌شناسی، نمونه، تحلیل، نتایج) مستقیماً در فرم ارزیابی انتقادی مدل شده‌اند.",
+      "pageNumber": 1,
+      "sectionLabel": "۱. چهار محور ارزیابی انتقادی",
+      "isPrivate": true,
+      "createdAt": "2026-10-15T17:00:00Z",
+      "updatedAt": "2026-10-15T17:00:00Z"
+    }
+  ],
+  "textAnnotations": [
+    {
+      "id": "ann-1",
+      "articleId": "art-1",
+      "articleFileId": "af-1-v2",
+      "fileVersionNumber": 2,
+      "authorUserId": "u-1",
+      "type": "Highlight",
+      "pageNumber": 1,
+      "sectionId": "sec-1",
+      "paragraphId": "p-1-1",
+      "startOffset": 31,
+      "endOffset": 124,
+      "selectedText": "گسستگی میان متن اصلی مقاله و یادداشت‌های پژوهشگر در فایل‌های جداگانه باعث کاهش دقت استناددهی می‌شود",
+      "noteText": null,
+      "color": "gold",
+      "isPrivate": true,
+      "isLocationUnresolved": false,
+      "createdAt": "2026-10-20T12:15:00Z",
+      "updatedAt": "2026-10-20T12:15:00Z"
+    },
+    {
+      "id": "ann-2",
+      "articleId": "art-1",
+      "articleFileId": "af-1-v2",
+      "fileVersionNumber": 2,
+      "authorUserId": "u-1",
+      "type": "Underline",
+      "pageNumber": 2,
+      "sectionId": "sec-2",
+      "paragraphId": "p-1-3",
+      "startOffset": 21,
+      "endOffset": 94,
+      "selectedText": "نرخ خطای نقل‌قول نادرست در گروه آزمون از ۱۸ درصد به کمتر از ۴ درصد کاهش یافته است",
+      "noteText": null,
+      "color": "sage",
+      "isPrivate": true,
+      "isLocationUnresolved": false,
+      "createdAt": "2026-10-20T12:25:00Z",
+      "updatedAt": "2026-10-20T12:25:00Z"
+    },
+    {
+      "id": "ann-3",
+      "articleId": "art-1",
+      "articleFileId": "af-1-v2",
+      "fileVersionNumber": 2,
+      "authorUserId": "u-1",
+      "type": "TextNote",
+      "pageNumber": 3,
+      "sectionId": "sec-3",
+      "paragraphId": "p-1-4",
+      "startOffset": 73,
+      "endOffset": 152,
+      "selectedText": "سامانه نباید موقعیت حاشیه‌نویسی‌های قدیمی را به صورت حدسی روی متن جدید بنشاند",
+      "noteText": "منطبق با قانون کسب‌وکار BR-37 در سند فاز اول پژوویا.",
+      "color": "sky",
+      "isPrivate": true,
+      "isLocationUnresolved": false,
+      "createdAt": "2026-10-20T12:40:00Z",
+      "updatedAt": "2026-10-20T12:40:00Z"
+    },
+    {
+      "id": "ann-4",
+      "articleId": "art-1",
+      "articleFileId": "af-1-v1",
+      "fileVersionNumber": 1,
+      "authorUserId": "u-1",
+      "type": "TextNote",
+      "pageNumber": 2,
+      "sectionId": "sec-2",
+      "paragraphId": "p-1-2",
+      "startOffset": 0,
+      "endOffset": 69,
+      "selectedText": "در نسخه اولیه این آزمایش، ۳۶ دانشجوی تحصیلات تکمیلی دو ابزار مطالعه را مقایسه کردند",
+      "noteText": "این حاشیه مربوط به نسخه ۱ پیش‌چاپ است و در نسخه ۲ متن پاراگراف عوض شده است.",
+      "color": "mauve",
+      "isPrivate": true,
+      "isLocationUnresolved": true,
+      "createdAt": "2026-10-10T10:15:00Z",
+      "updatedAt": "2026-10-20T12:05:00Z"
+    }
+  ],
+  "articleShares": [
+    {
+      "id": "sh-1",
+      "articleId": "art-1",
+      "ownerUserId": "u-1",
+      "recipientUserId": "u-2",
+      "permissionLevel": "ViewAndComment",
+      "status": "Active",
+      "createdAt": "2026-10-21T10:00:00Z",
+      "revokedAt": null
+    },
+    {
+      "id": "sh-2",
+      "articleId": "art-2",
+      "ownerUserId": "u-1",
+      "recipientUserId": "u-3",
+      "permissionLevel": "ViewOnly",
+      "status": "Revoked",
+      "createdAt": "2026-10-14T09:00:00Z",
+      "revokedAt": "2026-10-19T14:00:00Z"
+    },
+    {
+      "id": "sh-3",
+      "articleId": "art-3",
+      "ownerUserId": "u-2",
+      "recipientUserId": "u-1",
+      "permissionLevel": "CollaborateAndEdit",
+      "status": "Active",
+      "createdAt": "2026-10-15T17:30:00Z",
+      "revokedAt": null
+    }
+  ],
+  "sharedContentPermissions": [
+    {
+      "id": "scp-1",
+      "articleShareId": "sh-1",
+      "contentType": "Summary",
+      "contentId": "sum-1",
+      "grantedByUserId": "u-1",
+      "isAllowed": true,
+      "createdAt": "2026-10-21T10:05:00Z"
+    },
+    {
+      "id": "scp-2",
+      "articleShareId": "sh-1",
+      "contentType": "TextAnnotation",
+      "contentId": "ann-3",
+      "grantedByUserId": "u-1",
+      "isAllowed": true,
+      "createdAt": "2026-10-21T10:06:00Z"
+    },
+    {
+      "id": "scp-3",
+      "articleShareId": "sh-3",
+      "contentType": "Note",
+      "contentId": "note-2",
+      "grantedByUserId": "u-2",
+      "isAllowed": true,
+      "createdAt": "2026-10-15T17:35:00Z"
+    }
+  ],
+  "comments": [
+    {
+      "id": "com-1",
+      "articleId": "art-1",
+      "targetType": "Summary",
+      "targetId": "sum-1",
+      "sectionReference": "خلاصه اجرایی",
+      "authorUserId": "u-2",
+      "body": "جمع‌بندی بسیار دقیقی است. پیشنهاد می‌کنم یافته کاهش خطای استناددهی به ۱۸٪ به زیر ۴٪ را در پروژه مقایسه نیز برجسته کنید.",
+      "isStructuredFeedback": true,
+      "createdAt": "2026-10-21T15:30:00Z"
+    },
+    {
+      "id": "com-2",
+      "articleId": "art-2",
+      "targetType": "Article",
+      "targetId": "art-2",
+      "sectionReference": "بخش ۲ - کنترل دسترسی",
+      "authorUserId": "u-3",
+      "body": "این بخش برای توجیه انتخاب ASP.NET Core MVC در مستند معماری بسیار کاربردی بود.",
+      "isStructuredFeedback": false,
+      "createdAt": "2026-10-16T11:20:00Z"
+    }
+  ],
+  "evaluations": [
+    {
+      "id": "eval-1",
+      "articleId": "art-1",
+      "evaluatorUserId": "u-1",
+      "methodologyScore": 5,
+      "methodologyNotes": "طراحی آزمایش کنترل‌شده در بازه شش‌هفته‌ای با همگن‌سازی گروه‌ها بسیار قوی است.",
+      "sampleScore": 4,
+      "sampleNotes": "تعداد ۴۸ پژوهشگر برای پژوهش HCI مناسب است اما از یک دانشگاه انتخاب شده‌اند.",
+      "analysisScore": 5,
+      "analysisNotes": "استفاده از آزمون‌های آماری ناپارامتریک و گزارش فاصله اطمینان دقیق.",
+      "resultsScore": 5,
+      "resultsNotes": "نتایج کاهش خطای استناد کاملاً با داده‌های جداول هم‌خوانی دارد.",
+      "overallVerdict": "مقاله معتبر و مرجع اصلی برای طراحی ابزارهای حاشیه‌نویسی",
+      "createdAt": "2026-10-21T11:00:00Z",
+      "updatedAt": "2026-10-21T11:00:00Z"
+    },
+    {
+      "id": "eval-2",
+      "articleId": "art-2",
+      "evaluatorUserId": "u-1",
+      "methodologyScore": 4,
+      "methodologyNotes": "مطالعه تطبیقی روی ۲۴ سامانه واقعی در محیط تولید.",
+      "sampleScore": 4,
+      "sampleNotes": "تنوع خوبی بین پروژه‌های دانشگاهی و سازمانی وجود دارد.",
+      "analysisScore": 4,
+      "analysisNotes": "معیارهای نگهداری‌پذیری و امنیت به صورت شفاف مقایسه شده‌اند.",
+      "resultsScore": 5,
+      "resultsNotes": "تاکید بر کنترل مجوز سمت سرور کاملاً مستدل است.",
+      "overallVerdict": "مرجع مناسب برای دفاع از معماری MVC و Razor Views",
+      "createdAt": "2026-10-18T12:00:00Z",
+      "updatedAt": "2026-10-18T12:00:00Z"
+    }
+  ],
+  "evidenceAnnotations": [
+    {
+      "id": "ev-1",
+      "evaluationId": "eval-1",
+      "articleId": "art-1",
+      "pageNumber": 2,
+      "sectionLabel": "۲. روش‌شناسی و نمونه آماری",
+      "quoteExcerpt": "نرخ خطای نقل‌قول نادرست در گروه آزمون از ۱۸ درصد به کمتر از ۴ درصد کاهش یافته است.",
+      "claimRelation": "Supporting",
+      "createdAt": "2026-10-21T11:10:00Z"
+    },
+    {
+      "id": "ev-2",
+      "evaluationId": "eval-1",
+      "articleId": "art-1",
+      "pageNumber": 3,
+      "sectionLabel": "۳. محدودیت‌ها و جمع‌بندی",
+      "quoteExcerpt": "در صورت جایگزینی فایل مقاله با نسخه جدیدی که ساختار بندهای آن تغییر کرده است، سامانه نباید موقعیت حاشیه‌نویسی‌های قدیمی را به صورت حدسی بنشاند.",
+      "claimRelation": "Limitation",
+      "createdAt": "2026-10-21T11:15:00Z"
+    }
+  ],
+  "comparisonProjects": [
+    {
+      "id": "cmp-1",
+      "ownerUserId": "u-1",
+      "title": "مقایسه رویکردهای مستندسازی و ارزیابی شواهد در مطالعات دانشگاهی",
+      "researchQuestion": "کدام ترکیب از ابزار مطالعه و ساختار ارزیابی بیشترین دقت استناددهی را در مرور ادبیات ایجاد می‌کند؟",
+      "criteria": ["اتصال به متن و نسخه", "ساختار ارزیابی انتقادی", "محدودیت‌های نمونه و پیاده‌سازی"],
+      "similarities": "هر دو پژوهش بر جدایی‌ناپذیر بودن متن منبع از یادداشت یا شواهد ثبت‌شده تأکید دارند و از ذخیره‌سازی پراکنده انتقاد می‌کنند.",
+      "differences": "مقاله اول بر رابط تعاملی خواندن و مکان دقیق کاراکتر تمرکز دارد، در حالی که مقاله سوم بر روبریک چهاربعدی و پیوند امتیاز به شماره صفحه متمرکز است.",
+      "researchGaps": "نبود یکپارچگی استاندارد میان تغییر نسخه PDF (نسخه‌بندی فایل) و به‌روزرسانی امتیازهای ارزیابی در طول زمان.",
+      "synthesisConclusion": "برای سامانه پژوویا، ترکیب حاشیه‌نویسی دقیق متصل به پاراگراف و نسخه فایل (مقاله ۱) با فرم ارزیابی چهاربعدی و ثبت شواهد (مقاله ۳) بهترین هم‌افزایی را ایجاد می‌کند.",
+      "createdAt": "2026-10-22T09:00:00Z",
+      "updatedAt": "2026-10-22T10:30:00Z"
+    }
+  ],
+  "comparisonItems": [
+    {
+      "id": "ci-1",
+      "comparisonProjectId": "cmp-1",
+      "articleId": "art-1",
+      "keyFindings": "کاهش خطای استناددهی به زیر ۴ درصد با استفاده از یادداشت متصل به محدوده متن.",
+      "methodologySummary": "آزمایش کنترل‌شده ۶ هفته‌ای با ۴۸ پژوهشگر",
+      "limitations": "حساسیت موقعیت یادداشت‌ها هنگام تغییر نسخه فایل",
+      "addedAt": "2026-10-22T09:05:00Z"
+    },
+    {
+      "id": "ci-2",
+      "comparisonProjectId": "cmp-1",
+      "articleId": "art-3",
+      "keyFindings": "کاهش سوگیری داوری ادبیات با روبریک چهارمعیاره و ارجاع صفحه‌ای شواهد.",
+      "methodologySummary": "طراحی چارچوب و اعتبارسنجی خبرگان در مرورهای مهندسی نرم‌افزار",
+      "limitations": "نیاز به زمان بیشتر در ارزیابی اولیه مقالات طولانی",
+      "addedAt": "2026-10-22T09:10:00Z"
+    }
+  ],
+  "activityLogs": [
+    {
+      "id": "log-1",
+      "actorUserId": "u-1",
+      "actionType": "ArticleCreated",
+      "entityType": "Article",
+      "entityId": "art-1",
+      "metadataSummary": "ثبت مقاله در دسته‌بندی HCI",
+      "createdAt": "2026-10-10T09:00:00Z"
+    },
+    {
+      "id": "log-2",
+      "actorUserId": "u-1",
+      "actionType": "ArticleCreated",
+      "entityType": "Article",
+      "entityId": "art-2",
+      "metadataSummary": "ثبت مقاله در دسته‌بندی معماری وب",
+      "createdAt": "2026-10-12T14:30:00Z"
+    },
+    {
+      "id": "log-3",
+      "actorUserId": "u-2",
+      "actionType": "ArticleCreated",
+      "entityType": "Article",
+      "entityId": "art-3",
+      "metadataSummary": "ثبت مقاله در دسته‌بندی علم‌سنجی",
+      "createdAt": "2026-10-14T10:15:00Z"
+    },
+    {
+      "id": "log-4",
+      "actorUserId": "u-1",
+      "actionType": "ShareRevoked",
+      "entityType": "ArticleShare",
+      "entityId": "sh-2",
+      "metadataSummary": "لغو اشتراک توسط مالک",
+      "createdAt": "2026-10-19T14:00:00Z"
+    },
+    {
+      "id": "log-5",
+      "actorUserId": "u-1",
+      "actionType": "ShareCreated",
+      "entityType": "ArticleShare",
+      "entityId": "sh-1",
+      "metadataSummary": "اشتراک‌گذاری مقاله با سطح ViewAndComment",
+      "createdAt": "2026-10-21T10:00:00Z"
+    },
+    {
+      "id": "log-6",
+      "actorUserId": "u-2",
+      "actionType": "CommentCreated",
+      "entityType": "Comment",
+      "entityId": "com-1",
+      "metadataSummary": "ثبت بازخورد ساختاریافته روی مقاله art-1",
+      "createdAt": "2026-10-21T15:30:00Z"
+    },
+    {
+      "id": "log-7",
+      "actorUserId": "u-1",
+      "actionType": "ArticleSoftDeleted",
+      "entityType": "Article",
+      "entityId": "art-5",
+      "metadataSummary": "حذف نرم مقاله art-5",
+      "createdAt": "2026-10-22T17:10:00Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif-1",
+      "userId": "u-1",
+      "title": "بازخورد جدید روی خلاصه شما",
+      "message": "دکتر سارا احمدی یک بازخورد ساختاریافته روی خلاصه مقاله «طراحی ابزارهای حاشیه‌نویسی متصل به متن» ثبت کرد.",
+      "isRead": false,
+      "relatedUrl": "/Shares",
+      "createdAt": "2026-10-21T15:32:00Z"
+    },
+    {
+      "id": "notif-2",
+      "userId": "u-1",
+      "title": "اشتراک جدید با شما",
+      "message": "دکتر سارا احمدی مقاله «چارچوب ارزیابی انتقادی ساختاریافته» را با سطح دسترسی «همکاری و ویرایش» با شما به اشتراک گذاشت.",
+      "isRead": false,
+      "relatedUrl": "/Shares",
+      "createdAt": "2026-10-15T17:31:00Z"
+    },
+    {
+      "id": "notif-3",
+      "userId": "u-2",
+      "title": "مقاله و خلاصه مجاز برای بررسی",
+      "message": "محمد مهدی جهانگیری خلاصه اجرایی مقاله «طراحی ابزارهای حاشیه‌نویسی متصل به متن» را برای مشاهده و ثبت نظر در اختیار شما قرار داد.",
+      "isRead": false,
+      "relatedUrl": "/Shares",
+      "createdAt": "2026-10-21T10:06:00Z"
+    }
+  ]
+}

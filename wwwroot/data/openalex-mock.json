@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "OpenAlex API (Mock Snapshot for Phase 2)",
+  "results": [
+    {
+      "openAlexId": "https://openalex.org/W4391208811",
+      "doi": "10.1016/j.ipm.2024.103712",
+      "title": "Evidence-Based Literature Synthesis Using Structured Critical Appraisal Matrices",
+      "authors": ["R. Soltani", "M. K. Haghani"],
+      "institutions": ["University of Tehran", "ETH Zurich"],
+      "concepts": ["Systematic Review", "Evidence Synthesis", "Critical Appraisal"],
+      "year": 2024,
+      "journal": "Information Processing & Management",
+      "abstract": "ارائه روش‌شناسی ساختاریافته برای اتصال شواهد متنی به امتیازهای ارزیابی انتقادی و مقایسه هم‌زمان چند مقاله علمی.",
+      "suggestedCategoryId": "cat-3"
+    },
+    {
+      "openAlexId": "https://openalex.org/W4398841205",
+      "doi": "10.1109/TSE.2025.3351902",
+      "title": "Designing Low-Latency Razor MVC Interfaces with Utility-First CSS Systems",
+      "authors": ["L. Zhao", "C. Okafor"],
+      "institutions": ["University of Waterloo", "TU Delft"],
+      "concepts": ["ASP.NET Core MVC", "Tailwind CSS", "Web Architecture"],
+      "year": 2025,
+      "journal": "IEEE Transactions on Software Engineering",
+      "abstract": "تحلیل معماری‌های ترکیبی Razor Views و Tailwind CSS از منظر سرعت توسعه رابط کاربری و کاهش پیچیدگی وابستگی‌های سمت کلاینت.",
+      "suggestedCategoryId": "cat-1"
+    },
+    {
+      "openAlexId": "https://openalex.org/W4400192844",
+      "doi": "10.1002/asi.24891",
+      "title": "Collaborative Sharing Without Compromising Researcher Privacy: Granular Access Models",
+      "authors": ["A. Moradi", "S. Lindberg"],
+      "institutions": ["Sharif University of Technology", "Uppsala University"],
+      "concepts": ["Access Control", "Scholarly Collaboration", "Privacy"],
+      "year": 2025,
+      "journal": "Journal of the Association for Information Science and Technology",
+      "abstract": "مدل‌سازی اشتراک انتخابی خلاصه‌ها و حاشیه‌نویسی‌ها به‌صورت مجزا از اشتراک اصل مقاله و حفظ نظرات پیشین پس از لغو دسترسی.",
+      "suggestedCategoryId": "cat-2"
+    },
+    {
+      "openAlexId": "https://openalex.org/W4401209931",
+      "doi": "10.1016/j.joi.2024.101540",
+      "title": "Metadata Reliability and Fallback Workflows for Scholarly External APIs",
+      "authors": ["P. Navarro", "Y. Kim"],
+      "institutions": ["Seoul National University", "CSIC"],
+      "concepts": ["Crossref", "OpenAlex", "Information Retrieval"],
+      "year": 2024,
+      "journal": "Journal of Informetrics",
+      "abstract": "بررسی ضرورت تأیید انسانی فراداده‌های پیشنهادی APIهای علمی و حفظ مسیر ثبت دستی در زمان خطای شبکه یا قطع سرویس.",
+      "suggestedCategoryId": "cat-4"
+    }
+  ]
+}

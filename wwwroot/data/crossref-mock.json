@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "Crossref REST API (Mock Snapshot for Phase 2)",
+  "records": [
+    {
+      "doi": "10.1145/3544548.3581225",
+      "title": "Scholarly Reading Interfaces: Evaluating Text-Anchored Marginalia in Digital Humanities",
+      "authors": ["E. Vance", "M. Al-Mansoor", "T. Lindqvist"],
+      "year": 2024,
+      "journal": "Proceedings of the CHI Conference on Human Factors in Computing Systems",
+      "abstract": "مطالعه کاربردپذیری حاشیه‌نویسی متنی و نشانگرهای رنگی در متون تخصصی و تأثیر آن بر یادآوری بلندمدت مفاهیم علمی.",
+      "suggestedCategoryId": "cat-2"
+    },
+    {
+      "doi": "10.1007/s10664-024-10455-2",
+      "title": "Server-Side Rendering Integrity and Authorization Boundaries in Educational Web Portals",
+      "authors": ["H. Takahashi", "B. Novak"],
+      "year": 2025,
+      "journal": "Empirical Software Engineering",
+      "abstract": "بررسی مرزبندی کنترل دسترسی نقش‌ها و جلوگیری از افشای داده‌های خصوصی کاربران در گزارش‌های مدیریتی سامانه‌های وب.",
+      "suggestedCategoryId": "cat-1"
+    },
+    {
+      "doi": "10.1016/j.jss.2025.112004",
+      "title": "Schema-First Mock Prototyping for Multi-Phase Academic Software Development",
+      "authors": ["K. Rostami", "F. Becker"],
+      "year": 2025,
+      "journal": "Journal of Systems and Software",
+      "abstract": "الگوی قفل‌کردن ساختار داده‌های JSON در فاز طراحی رابط کاربری به منظور کاهش خطاهای یکپارچه‌سازی در فازهای پیاده‌سازی بک‌اند.",
+      "suggestedCategoryId": "cat-1"
+    },
+    {
+      "doi": "10.1145/3613904.3642123",
+      "title": "طراحی ابزارهای حاشیه‌نویسی متصل به متن برای بهبود سنتز شواهد در مطالعه مقالات علمی",
+      "authors": ["S. Ahmadi", "M. Jahangiri", "R. Kiani"],
+      "year": 2025,
+      "journal": "ACM Transactions on Computer-Human Interaction (TOCHI)",
+      "abstract": "رکورد تکراری جهت آزمون قانون یکتایی DOI فعال (FR-14 و BR-10).",
+      "suggestedCategoryId": "cat-2"
+    }
+  ]
+}
