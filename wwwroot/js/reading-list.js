@@ -69,8 +69,14 @@
         }).join("");
 
         cardsEl.querySelectorAll("[data-change-status]").forEach(sel => {
-            sel.addEventListener("change", () => {
-                const res = PajuviaStore.updateReadingStatus(sel.getAttribute("data-change-status"), sel.value);
+            sel.addEventListener("change", async () => {
+                const artId = sel.getAttribute("data-change-status");
+                const srv = await PajuviaUI.validateOnServer("/ReadingList/ValidateStatus", {
+                    articleId: artId,
+                    readingStatus: sel.value
+                });
+                if (!srv.ok) return PajuviaUI.showToast(srv.error, "error");
+                const res = PajuviaStore.updateReadingStatus(artId, sel.value);
                 if (!res.ok) return PajuviaUI.showToast(res.error, "error");
                 PajuviaUI.showToast("وضعیت مطالعه شخصی به‌روزرسانی شد.", "success");
                 render(PajuviaStore.getState());
@@ -95,8 +101,13 @@
             });
         });
 
-        document.getElementById("rl-add-btn").addEventListener("click", () => {
+        document.getElementById("rl-add-btn").addEventListener("click", async () => {
             const artId = document.getElementById("rl-add-select").value;
+            const srv = await PajuviaUI.validateOnServer("/ReadingList/ValidateStatus", {
+                articleId: artId,
+                readingStatus: "Queued"
+            });
+            if (!srv.ok) return PajuviaUI.showToast(srv.error, "error");
             const res = PajuviaStore.addToReadingList(artId, "Queued");
             if (!res.ok) return PajuviaUI.showToast(res.error, "error");
             PajuviaUI.showToast("مقاله با وضعیت «در صف مطالعه» افزوده شد.", "success");

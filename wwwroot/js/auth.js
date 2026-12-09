@@ -61,19 +61,20 @@
         const profileForm = document.getElementById("auth-profile-form");
         const logoutBtn = document.getElementById("auth-logout-btn");
 
-        loginForm.addEventListener("submit", e => {
+        loginForm.addEventListener("submit", async e => {
             e.preventDefault();
             const errEl = document.getElementById("login-error");
             errEl.classList.add("hidden");
 
             const email = document.getElementById("login-email").value.trim();
             const pass = document.getElementById("login-password").value;
-            if (!email || !pass || pass.length < 6) {
-                errEl.textContent = "لطفاً ایمیل معتبر و رمز عبور حداقل ۶ کاراکتری وارد کنید.";
+            const srv = await PajuviaUI.validateOnServer("/Account/ValidateLogin", { email, password: pass });
+            if (!srv.ok) {
+                errEl.textContent = srv.error;
                 errEl.classList.remove("hidden");
                 return;
             }
-            const res = PajuviaStore.loginByEmail(email);
+            const res = PajuviaStore.loginByEmail(srv.normalizedEmail || email);
             if (!res.ok) {
                 errEl.textContent = res.error;
                 errEl.classList.remove("hidden");
@@ -84,7 +85,7 @@
             redirectAfterSignIn(res.user);
         });
 
-        regForm.addEventListener("submit", e => {
+        regForm.addEventListener("submit", async e => {
             e.preventDefault();
             const errEl = document.getElementById("register-error");
             errEl.classList.add("hidden");
@@ -93,12 +94,22 @@
             const email = document.getElementById("reg-email").value;
             const affiliation = document.getElementById("reg-affiliation").value;
             const pass = document.getElementById("reg-password").value;
-            if (!pass || pass.length < 6) {
-                errEl.textContent = "رمز عبور باید حداقل ۶ کاراکتر باشد.";
+            const srv = await PajuviaUI.validateOnServer("/Account/ValidateRegister", {
+                fullName,
+                email,
+                affiliation,
+                password: pass
+            });
+            if (!srv.ok) {
+                errEl.textContent = srv.error;
                 errEl.classList.remove("hidden");
                 return;
             }
-            const res = PajuviaStore.registerUser({ fullName, email, affiliation });
+            const res = PajuviaStore.registerUser({
+                fullName: srv.fullName || fullName,
+                email: srv.normalizedEmail || email,
+                affiliation: srv.affiliation || affiliation
+            });
             if (!res.ok) {
                 errEl.textContent = res.error;
                 errEl.classList.remove("hidden");
@@ -110,11 +121,18 @@
             redirectAfterSignIn(res.user);
         });
 
-        profileForm.addEventListener("submit", e => {
+        profileForm.addEventListener("submit", async e => {
             e.preventDefault();
+            const fullName = document.getElementById("profile-fullname").value;
+            const affiliation = document.getElementById("profile-affiliation").value;
+            const srv = await PajuviaUI.validateOnServer("/Account/ValidateProfile", { fullName, affiliation });
+            if (!srv.ok) {
+                PajuviaUI.showToast(srv.error, "error");
+                return;
+            }
             const res = PajuviaStore.updateProfile({
-                fullName: document.getElementById("profile-fullname").value,
-                affiliation: document.getElementById("profile-affiliation").value
+                fullName: srv.fullName || fullName,
+                affiliation
             });
             if (!res.ok) {
                 PajuviaUI.showToast(res.error, "error");

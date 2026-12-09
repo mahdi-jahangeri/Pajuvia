@@ -88,9 +88,11 @@
           "abstract": { "type": "string" },
           "categoryId": { "type": "string" },
           "createdByUserId": { "type": "string" },
+          "externalUrl": { "type": ["string", "null"] },
           "currentFileVersionId": { "type": ["string", "null"] },
           "isDeleted": { "type": "boolean" },
           "deletedAt": { "type": ["string", "null"], "format": "date-time" },
+          "restoredAt": { "type": ["string", "null"], "format": "date-time" },
           "createdAt": { "type": "string", "format": "date-time" },
           "updatedAt": { "type": "string", "format": "date-time" }
         }
@@ -156,12 +158,13 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "userId", "articleId", "readingStatus", "lastPageNumber", "lastSectionHeading", "addedAt", "updatedAt"],
+        "required": ["id", "userId", "articleId", "readingStatus", "statusChangedAt", "lastPageNumber", "lastSectionHeading", "addedAt", "updatedAt"],
         "properties": {
           "id": { "type": "string" },
           "userId": { "type": "string" },
           "articleId": { "type": "string" },
           "readingStatus": { "type": "string", "enum": ["Queued", "Reading", "Completed"] },
+          "statusChangedAt": { "type": "string", "format": "date-time" },
           "lastPageNumber": { "type": "integer", "minimum": 1 },
           "lastSectionHeading": { "type": "string" },
           "addedAt": { "type": "string", "format": "date-time" },
@@ -386,6 +389,7 @@
           "entityType": { "type": "string" },
           "entityId": { "type": "string" },
           "metadataSummary": { "type": "string" },
+          "auditReason": { "type": ["string", "null"] },
           "createdAt": { "type": "string", "format": "date-time" }
         }
       }

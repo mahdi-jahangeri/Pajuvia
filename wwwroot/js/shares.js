@@ -126,11 +126,19 @@
                 `;
             }).join("");
 
-        // Comments visible to current user (owner or active/historical recipient)
+        // Comments visible to current user (owner, Admin, or recipient with access — BR-48 private isolation)
         const visibleComments = db.comments.filter(c => {
             const art = db.articles.find(a => a.id === c.articleId && !a.isDeleted);
             if (!art) return false;
-            if (art.createdByUserId === user.id || c.authorUserId === user.id) return true;
+            if (user.role === "Admin" || c.authorUserId === user.id) return true;
+            if (c.targetType === "Summary" || c.targetType === "Note") {
+                const list = c.targetType === "Summary" ? db.summaries : db.notes;
+                const targetItem = list.find(x => x.id === c.targetId);
+                if (targetItem && targetItem.authorUserId === user.id) return true;
+                const sh = db.articleShares.find(s => s.articleId === art.id && s.recipientUserId === user.id && s.status === "Active");
+                return Boolean(sh && db.sharedContentPermissions.some(p => p.articleShareId === sh.id && p.contentType === c.targetType && p.contentId === c.targetId && p.isAllowed));
+            }
+            if (art.createdByUserId === user.id) return true;
             return db.articleShares.some(s => s.articleId === art.id && s.recipientUserId === user.id && s.status === "Active");
         });
 
@@ -140,17 +148,36 @@
             : visibleComments.map(c => {
                 const art = db.articles.find(a => a.id === c.articleId);
                 const author = db.users.find(u => u.id === c.authorUserId);
+                const canDelete = c.authorUserId === user.id || user.role === "Admin";
                 return `
                     <div class="rounded-2xl border border-ink/10 bg-paper/50 p-3 text-xs space-y-1">
-                        <div class="flex items-center justify-between text-[11px] text-ink/60">
+                        <div class="flex items-center justify-between text-[11px] text-ink/60 gap-2">
                             <span><strong>${PajuviaUI.escapeHtml(author ? author.fullName : c.authorUserId)}</strong> · ${PajuviaUI.escapeHtml(art ? art.title : "")}</span>
-                            <span>${targetLabel[c.targetType] || c.targetType} · ${c.isStructuredFeedback ? "بازخورد ساختاریافته" : "نظر"} · ${PajuviaUI.formatFaDate(c.createdAt)}</span>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span>${targetLabel[c.targetType] || c.targetType} · ${c.isStructuredFeedback ? "بازخورد ساختاریافته" : "نظر"} · ${PajuviaUI.formatFaDate(c.createdAt)}</span>
+                                ${canDelete ? `<button type="button" data-del-comment="${c.id}" data-owner-id="${c.authorUserId}" class="text-red-700 underline cursor-pointer">حذف</button>` : ""}
+                            </div>
                         </div>
                         ${c.sectionReference ? `<p class="text-[11px] text-plum font-medium">مرجع: ${PajuviaUI.escapeHtml(c.sectionReference)}</p>` : ""}
                         <p class="text-ink/85 leading-relaxed">${PajuviaUI.escapeHtml(c.body)}</p>
                     </div>
                 `;
             }).join("");
+
+        comEl.querySelectorAll("[data-del-comment]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const ownerId = btn.getAttribute("data-owner-id");
+                let reason = null;
+                if (user.role === "Admin" && ownerId !== user.id) {
+                    reason = prompt("ثبت دلیل ممیزی برای حذف نظارتی این نظر (BR-05 / BR-52):");
+                    if (!reason || !reason.trim()) return;
+                }
+                const res = PajuviaStore.deleteComment(btn.getAttribute("data-del-comment"), reason);
+                if (!res.ok) return PajuviaUI.showToast(res.error, "error");
+                PajuviaUI.showToast("نظر حذف شد.", "info");
+                render(PajuviaStore.getState());
+            });
+        });
 
         function populateCommentTargetItems() {
             const artId = comArtSel.value;
@@ -168,6 +195,7 @@
             );
             const list = (tType === "Summary" ? db.summaries : db.notes).filter(x =>
                 x.articleId === artId && (
+                    user.role === "Admin" ||
                     x.authorUserId === user.id ||
                     (activeShare && db.sharedContentPermissions.some(p =>
                         p.articleShareId === activeShare.id && p.contentType === tType && p.contentId === x.id && p.isAllowed
@@ -212,32 +240,38 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-        document.getElementById("share-create-form").addEventListener("submit", e => {
+        document.getElementById("share-create-form").addEventListener("submit", async e => {
             e.preventDefault();
-            const res = PajuviaStore.createShare({
+            const payload = {
                 articleId: document.getElementById("share-article").value,
                 recipientUserId: document.getElementById("share-recipient").value,
                 permissionLevel: document.getElementById("share-permission").value
-            });
+            };
+            const srv = await PajuviaUI.validateOnServer("/Shares/ValidateShare", payload);
+            if (!srv.ok) return PajuviaUI.showToast(srv.error, "error");
+            const res = PajuviaStore.createShare(payload);
             if (!res.ok) return PajuviaUI.showToast(res.error, "error");
             PajuviaUI.showToast("اشتراک جدید ایجاد شد.", "success");
             render(PajuviaStore.getState());
         });
 
-        document.getElementById("comment-form").addEventListener("submit", e => {
+        document.getElementById("comment-form").addEventListener("submit", async e => {
             e.preventDefault();
             const targetType = document.getElementById("com-target-type").value;
             const targetId = (targetType === "Summary" || targetType === "Note")
                 ? document.getElementById("com-target-item").value
                 : document.getElementById("com-article").value;
-            const res = PajuviaStore.addComment({
+            const payload = {
                 articleId: document.getElementById("com-article").value,
                 targetType,
                 targetId,
                 sectionReference: document.getElementById("com-section").value,
                 body: document.getElementById("com-body").value,
                 isStructuredFeedback: document.getElementById("com-structured").checked
-            });
+            };
+            const srv = await PajuviaUI.validateOnServer("/Shares/ValidateComment", payload);
+            if (!srv.ok) return PajuviaUI.showToast(srv.error, "error");
+            const res = PajuviaStore.addComment(payload);
             if (!res.ok) return PajuviaUI.showToast(res.error, "error");
             document.getElementById("com-body").value = "";
             document.getElementById("com-section").value = "";

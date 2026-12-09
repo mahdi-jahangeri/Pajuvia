@@ -1,6 +1,8 @@
-﻿@{
+﻿@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
     var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "Home";
     var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "Index";
+    var csrfTokens = Antiforgery.GetAndStoreTokens(Context);
 
     string NavClass(string targetCtrl, string? targetAct = null)
     {
@@ -16,7 +18,17 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="@csrfTokens.RequestToken" />
     <title>@(ViewData["Title"] ?? "پژوویا") — Pajuvia</title>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem("pajuvia_theme") === "dark") {
+                    document.documentElement.classList.add("dark");
+                }
+            } catch (_) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -66,6 +78,11 @@
                         </select>
                     </div>
 
+                    <button id="pj-theme-toggle" type="button" title="تغییر حالت شب و روز" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-medium bg-white text-ink border border-ink/15 hover:bg-paper whitespace-nowrap transition-colors cursor-pointer">
+                        <span id="pj-theme-icon" aria-hidden="true">🌙</span>
+                        <span id="pj-theme-label" class="hidden sm:inline">حالت شب</span>
+                    </button>
+
                     <a asp-controller="Account" asp-action="Auth" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border whitespace-nowrap transition-colors @(string.Equals(ctrl, "Account", StringComparison.OrdinalIgnoreCase) ? "bg-ink text-cream border-ink" : "bg-white text-ink border-ink/15 hover:bg-paper")">
                         <span id="pj-auth-label">حساب کاربری</span>
                     </a>
@@ -112,7 +129,10 @@
                     <a asp-controller="Admin" asp-action="Index" class="px-3 py-2 rounded-xl text-center border border-ink/15 @NavClass("Admin")">پنل مدیر</a>
                     <a asp-controller="Account" asp-action="Auth" class="px-3 py-2 rounded-xl text-center border border-ink/15 @NavClass("Account")">ورود / حساب کاربری</a>
                 </div>
-                <div class="pt-2 flex justify-end md:hidden">
+                <div class="pt-2 flex items-center justify-between gap-2 md:hidden">
+                    <button id="pj-theme-toggle-mobile" type="button" class="px-3 py-1.5 rounded-full text-xs border border-ink/15 bg-white text-ink cursor-pointer">
+                        تغییر حالت شب / روز
+                    </button>
                     <button id="pj-reset-btn-mobile" type="button" class="px-3 py-1.5 rounded-full text-xs border border-ink/15 bg-paper text-ink cursor-pointer">
                         بازنشانی داده‌های نمونه JSON
                     </button>

@@ -78,6 +78,8 @@
         const ua = user ? PajuviaStore.getUserReadingRecord(art.id, user.id) : null;
         const statusMeta = ua ? PajuviaUI.STATUS_META[ua.readingStatus] : null;
         const canEditOrDelete = user && (art.createdByUserId === user.id || user.role === "Admin");
+        const extUrlCheck = art.externalUrl ? PajuviaStore.validateExternalUrl(art.externalUrl) : { ok: false };
+        const safeExtUrl = extUrlCheck.ok && extUrlCheck.value ? extUrlCheck.value : null;
 
         // BR-39: Only researcher's own tags
         const myTagLinks = user
@@ -122,7 +124,7 @@
                         <span class="text-[11px] text-ink/55">ثبت‌کننده: ${PajuviaUI.escapeHtml(creator ? creator.fullName : "نامشخص")}</span>
                     </div>
                     <div class="flex flex-wrap gap-1.5">${myTagsHtml || `<span class="text-xs text-ink/50">برچسبی ثبت نشده است</span>`}</div>
-                    ${user && user.role === "Researcher" ? `
+                    ${user ? `
                         <form id="preview-tag-form" class="flex gap-2 pt-1">
                             <input id="preview-tag-input" type="text" placeholder="افزودن برچسب جدید..." class="flex-1 rounded-full border border-ink/15 bg-white px-3.5 py-1.5 text-xs focus:outline-none focus:border-ink" />
                             <button type="submit" class="px-3.5 py-1.5 rounded-full bg-ink text-cream text-xs cursor-pointer">افزودن</button>
@@ -134,7 +136,8 @@
             <div class="pt-5 mt-5 border-t border-ink/10 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap gap-2">
                     <a href="/Articles/Reader/${art.id}" class="px-4 py-2 rounded-full bg-ink text-cream text-xs font-medium hover:opacity-90">مطالعه و حاشیه‌نویسی</a>
-                    ${!ua && user && user.role === "Researcher" ? `<button id="preview-add-reading" type="button" class="px-4 py-2 rounded-full bg-gold border border-amber-700/20 text-ink text-xs font-semibold hover:brightness-95 cursor-pointer">+ افزودن به فهرست مطالعه</button>` : ""}
+                    ${safeExtUrl ? `<a href="${PajuviaUI.escapeHtml(safeExtUrl)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-full bg-sky/75 border border-ink/15 text-ink text-xs font-medium hover:opacity-90">پیوند منبع خارجی</a>` : ""}
+                    ${!ua && user ? `<button id="preview-add-reading" type="button" class="px-4 py-2 rounded-full bg-gold border border-amber-700/20 text-ink text-xs font-semibold hover:brightness-95 cursor-pointer">+ افزودن به فهرست مطالعه</button>` : ""}
                 </div>
                 ${canEditOrDelete ? `
                     <div class="flex items-center gap-2">

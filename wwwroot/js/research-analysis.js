@@ -177,36 +177,42 @@
     document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("eval-article").addEventListener("change", () => render(PajuviaStore.getState()));
 
-        document.getElementById("eval-form").addEventListener("submit", e => {
+        document.getElementById("eval-form").addEventListener("submit", async e => {
             e.preventDefault();
-            const res = PajuviaStore.saveEvaluation({
+            const payload = {
                 articleId: document.getElementById("eval-article").value,
-                methodologyScore: document.getElementById("eval-meth-score").value,
+                methodologyScore: parseInt(document.getElementById("eval-meth-score").value, 10) || 0,
                 methodologyNotes: document.getElementById("eval-meth-notes").value,
-                sampleScore: document.getElementById("eval-sample-score").value,
+                sampleScore: parseInt(document.getElementById("eval-sample-score").value, 10) || 0,
                 sampleNotes: document.getElementById("eval-sample-notes").value,
-                analysisScore: document.getElementById("eval-analysis-score").value,
+                analysisScore: parseInt(document.getElementById("eval-analysis-score").value, 10) || 0,
                 analysisNotes: document.getElementById("eval-analysis-notes").value,
-                resultsScore: document.getElementById("eval-results-score").value,
+                resultsScore: parseInt(document.getElementById("eval-results-score").value, 10) || 0,
                 resultsNotes: document.getElementById("eval-results-notes").value,
                 overallVerdict: document.getElementById("eval-verdict").value
-            });
+            };
+            const srv = await PajuviaUI.validateOnServer("/ResearchAnalysis/ValidateEvaluation", payload);
+            if (!srv.ok) return PajuviaUI.showToast(srv.error, "error");
+            const res = PajuviaStore.saveEvaluation(payload);
             if (!res.ok) return PajuviaUI.showToast(res.error, "error");
             PajuviaUI.showToast("ارزیابی انتقادی مقاله ذخیره شد.", "success");
             render(PajuviaStore.getState());
         });
 
-        document.getElementById("evidence-form").addEventListener("submit", e => {
+        document.getElementById("evidence-form").addEventListener("submit", async e => {
             e.preventDefault();
             const artId = document.getElementById("eval-article").value;
-            const res = PajuviaStore.addEvidence({
+            const payload = {
                 evaluationId: currentEvalId || "eval-temp",
                 articleId: artId,
-                pageNumber: document.getElementById("ev-page").value,
+                pageNumber: parseInt(document.getElementById("ev-page").value, 10) || 0,
                 sectionLabel: document.getElementById("ev-section").value,
                 claimRelation: document.getElementById("ev-relation").value,
                 quoteExcerpt: document.getElementById("ev-quote").value
-            });
+            };
+            const srv = await PajuviaUI.validateOnServer("/ResearchAnalysis/ValidateEvidence", payload);
+            if (!srv.ok) return PajuviaUI.showToast(srv.error, "error");
+            const res = PajuviaStore.addEvidence(payload);
             if (!res.ok) return PajuviaUI.showToast(res.error, "error");
             document.getElementById("ev-quote").value = "";
             document.getElementById("ev-section").value = "";
@@ -221,12 +227,17 @@
             });
         });
 
-        document.getElementById("comparison-form").addEventListener("submit", e => {
+        document.getElementById("comparison-form").addEventListener("submit", async e => {
             e.preventDefault();
             const checked = [...document.querySelectorAll('input[name="cmp-art"]:checked')].map(c => c.value);
-            if (checked.length < 2) {
-                return PajuviaUI.showToast("برای مقایسه حداقل دو مقاله انتخاب کنید.", "warning");
-            }
+            const title = document.getElementById("cmp-title").value;
+            const researchQuestion = document.getElementById("cmp-question").value;
+            const srv = await PajuviaUI.validateOnServer("/ResearchAnalysis/ValidateComparison", {
+                title,
+                researchQuestion,
+                articleIds: checked
+            });
+            if (!srv.ok) return PajuviaUI.showToast(srv.error, "warning");
             const items = checked.map(id => {
                 const box = document.querySelector(`[data-cmp-item-box="${id}"]`);
                 return {
@@ -238,8 +249,8 @@
             });
 
             const res = PajuviaStore.saveComparisonProject({
-                title: document.getElementById("cmp-title").value,
-                researchQuestion: document.getElementById("cmp-question").value,
+                title,
+                researchQuestion,
                 similarities: document.getElementById("cmp-similarities").value,
                 differences: document.getElementById("cmp-differences").value,
                 researchGaps: document.getElementById("cmp-gaps").value,

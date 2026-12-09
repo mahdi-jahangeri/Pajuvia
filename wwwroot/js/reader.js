@@ -313,23 +313,29 @@
             });
         });
 
-        document.getElementById("reader-bookmark-form").addEventListener("submit", e => {
+        document.getElementById("reader-bookmark-form").addEventListener("submit", async e => {
             e.preventDefault();
             const db = PajuviaStore.getState();
             const ua = PajuviaStore.getUserReadingRecord(currentArticleId);
             const status = ua ? ua.readingStatus : "Reading";
-            const page = document.getElementById("reader-bookmark-page").value;
+            const page = parseInt(document.getElementById("reader-bookmark-page").value, 10) || 0;
             const sec = document.getElementById("reader-bookmark-section").value;
-            const res = PajuviaStore.updateReadingStatus(currentArticleId, status, page, sec);
+            const srv = await PajuviaUI.validateOnServer("/Articles/ValidateBookmark", {
+                articleId: currentArticleId,
+                pageNumber: page,
+                sectionHeading: sec
+            });
+            if (!srv.ok) return PajuviaUI.showToast(srv.error, "error");
+            const res = PajuviaStore.updateReadingStatus(currentArticleId, status, page, sec, true);
             if (!res.ok) return PajuviaUI.showToast(res.error, "error");
-            PajuviaUI.showToast("موقعیت و بخش مطالعه‌شده ثبت شد (FR-54).", "success");
+            PajuviaUI.showToast("موقعیت و بخش مطالعه‌شده ثبت شد (FR-54 / BR-51).", "success");
             render(db);
         });
 
         const composeBox = document.getElementById("reader-note-compose");
         const noteInput = document.getElementById("reader-note-input");
 
-        function commitAnnotation(type, color, noteText) {
+        async function commitAnnotation(type, color, noteText) {
             if (!pendingSelection) {
                 PajuviaUI.showToast("ابتدا عبارتی از متن مقاله را با موس انتخاب کنید.", "warning");
                 return;
@@ -337,6 +343,15 @@
             const db = PajuviaStore.getState();
             const file = db.articleFiles.find(f => f.id === selectedFileId);
             if (!file) return;
+
+            const srv = await PajuviaUI.validateOnServer("/Articles/ValidateAnnotation", {
+                articleId: currentArticleId,
+                type,
+                pageNumber: parseInt(pendingSelection.pageNumber, 10) || 1,
+                selectedText: pendingSelection.selectedText,
+                noteText: noteText || null
+            });
+            if (!srv.ok) return PajuviaUI.showToast(srv.error, "error");
 
             const res = PajuviaStore.addTextAnnotation({
                 articleId: currentArticleId,

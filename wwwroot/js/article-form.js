@@ -31,15 +31,8 @@
         const root = document.getElementById("article-form-root");
         articleId = root.getAttribute("data-article-id") || new URLSearchParams(location.search).get("id") || "";
 
-        const user = PajuviaStore.getCurrentUser();
         const fb = document.getElementById("art-form-feedback");
-        if (!articleId && user && user.role === "Admin") {
-            fb.className = "rounded-2xl border border-amber-700/25 bg-gold/65 p-3.5 text-xs text-ink";
-            fb.textContent = "توجه (جدول نقش‌های فاز اول): ثبت مقاله جدید فقط در نقش پژوهشگر مجاز است؛ در نقش مدیر تنها ویرایش یا بازیابی مقالات موجود امکان‌پذیر است.";
-            fb.classList.remove("hidden");
-        } else if (fb) {
-            fb.classList.add("hidden");
-        }
+        if (fb) fb.classList.add("hidden");
 
         const catSel = document.getElementById("art-category");
         catSel.innerHTML = db.categories.map(c => `<option value="${c.id}">${PajuviaUI.escapeHtml(c.name)}</option>`).join("");
@@ -96,18 +89,22 @@
             }
 
             if (simErr) {
+                PajuviaStore.recordExternalApiEvent("Crossref", doi, false, "خطای شبیه‌سازی‌شده در ارتباط با Crossref");
                 errorBox.textContent = "خطا در ارتباط با Crossref (شبیه‌سازی‌شده): طبق قانون BR-41 و FR-64، فرم ورود دستی همچنان فعال است و می‌توانید اطلاعات را دستی وارد کنید.";
                 errorBox.classList.remove("hidden");
                 return;
             }
 
             const mock = await loadCrossrefMock();
-            const found = mock.records.find(r => r.doi.toLowerCase() === doi.toLowerCase());
+            const canonTarget = PajuviaStore.canonicalizeDoi(doi);
+            const found = mock.records.find(r => PajuviaStore.canonicalizeDoi(r.doi) === canonTarget);
             if (!found) {
+                PajuviaStore.recordExternalApiEvent("Crossref", doi, true, "استعلام Crossref بدون نتیجه (Not Found)");
                 errorBox.textContent = "نتیجه‌ای برای این DOI در پاسخ Crossref یافت نشد. طبق FR-64 می‌توانید مشخصات را به صورت دستی در فرم زیر ثبت کنید.";
                 errorBox.classList.remove("hidden");
                 return;
             }
+            PajuviaStore.recordExternalApiEvent("Crossref", found.doi, true, "دریافت موفق پیشنهاد فراداده از Crossref");
 
             lastSuggestedRecord = found;
             document.getElementById("crossref-preview-body").innerHTML = `
@@ -124,7 +121,7 @@
             PajuviaUI.showToast("فراداده پیشنهادی به فرم منتقل شد. پس از بررسی دکمه ذخیره را بزنید.", "success");
         });
 
-        mainForm.addEventListener("submit", e => {
+        mainForm.addEventListener("submit", async e => {
             e.preventDefault();
             const fb = document.getElementById("art-form-feedback");
             fb.classList.add("hidden");
@@ -137,7 +134,7 @@
                 id: articleId || null,
                 title: document.getElementById("art-title").value,
                 authorsText: document.getElementById("art-authors").value,
-                year: document.getElementById("art-year").value,
+                year: parseInt(document.getElementById("art-year").value, 10) || 0,
                 categoryId: document.getElementById("art-category").value,
                 doi: document.getElementById("art-doi").value,
                 journal: document.getElementById("art-journal").value,
@@ -146,6 +143,30 @@
                 sampleText: document.getElementById("art-sample-text").value,
                 fileMeta
             };
+
+            const fd = new FormData();
+            if (payload.id) fd.append("Id", payload.id);
+            fd.append("Title", payload.title);
+            fd.append("AuthorsText", payload.authorsText);
+            fd.append("Year", String(payload.year));
+            fd.append("CategoryId", payload.categoryId || "");
+            fd.append("Doi", payload.doi || "");
+            fd.append("Journal", payload.journal || "");
+            fd.append("Abstract", payload.abstract || "");
+            fd.append("ExternalUrl", payload.externalUrl || "");
+            if (f) fd.append("ArticleFile", f);
+
+            const srv = await PajuviaUI.validateOnServer("/Articles/ValidateSave", fd);
+            if (!srv.ok) {
+                if (f) PajuviaStore.validateFile(f.name, f.size); // ensures RPT-06 log when file rejected
+                fb.className = "rounded-2xl border border-red-300 bg-red-50 p-3.5 text-xs text-red-800";
+                fb.textContent = srv.error;
+                fb.classList.remove("hidden");
+                PajuviaUI.showToast(srv.error, "error");
+                return;
+            }
+            if (srv.canonicalDoi) payload.doi = srv.canonicalDoi;
+            if (srv.externalUrl) payload.externalUrl = srv.externalUrl;
 
             let res = PajuviaStore.saveArticle(payload, false);
             if (!res.ok && res.requiresWarningConfirm) {

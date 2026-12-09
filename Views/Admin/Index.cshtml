@@ -1,13 +1,17 @@
 @{
-    ViewData["Title"] = "پنل مدیر سامانه و گزارش‌های مدیریتی";
+    ViewData["Title"] = "پنل مدیر سامانه و گزارش‌های ۶گانه";
 }
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
     <div class="border-b border-ink/10 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-            <span class="text-xs uppercase tracking-wider text-ink/55">FR-05..07 · FR-42..45 · FR-50 · BR-03..05 · BR-34 · BR-43</span>
-            <h1 class="text-2xl sm:text-3xl font-bold text-ink mt-1">پنل مدیریت سامانه و گزارش‌های آماری</h1>
-            <p class="text-xs sm:text-sm text-ink/70 mt-1">مطابق قوانین حریم خصوصی (BR-05 / BR-34 / BR-43)، مدیر سامانه به متن خصوصی خلاصه‌ها، یادداشت‌ها و حاشیه‌نویسی‌های کاربران دسترسی ندارد.</p>
+            <span class="text-xs uppercase tracking-wider text-ink/55">FR-05..07 · FR-42..45 · FR-50 · FR-71..75 · BR-03..05 · BR-45..52</span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-ink mt-1">پنل مدیریت، نظارت ممیزی‌شده و گزارش‌های ۶گانه</h1>
+            <p class="text-xs sm:text-sm text-ink/70 mt-1">مطابق BR-05 و BR-52، مدیر سامانه دارای اختیار کامل در کل بخش‌ها و محتوای کاربران است و هر بازبینی یا تعدیل نظارتی به‌صورت اجباری در ActivityLog ثبت می‌شود.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <button id="admin-export-json" type="button" class="px-4 py-2 rounded-full bg-paper border border-ink/15 text-xs font-medium hover:bg-ink hover:text-cream transition-colors cursor-pointer">خروجی JSON گزارش‌ها</button>
+            <button id="admin-export-csv" type="button" class="px-4 py-2 rounded-full bg-ink text-cream text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer">خروجی CSV ایمن (BR-50)</button>
         </div>
     </div>
 
@@ -16,63 +20,126 @@
         <span class="inline-block px-3 py-1 rounded-full bg-terracotta text-white text-xs font-medium">عدم مجوز دسترسی — BR-03</span>
         <h2 class="text-xl font-bold text-ink">دسترسی به پنل مدیریت فقط برای حساب دارای نقش «مدیر سامانه» مجاز است</h2>
         <p class="text-xs sm:text-sm text-ink/75 max-w-xl mx-auto">
-            در منوی بالای صفحه کاربر آزمایشی را روی <strong>«مدیر سامانه پژوویا»</strong> قرار دهید تا مدیریت کاربران، دسته‌بندی‌ها، بازیابی مقالات حذف‌نرم‌شده و ۴ گزارش مدیریتی فعال شوند. (در فاز ۳ این کنترل در سمت سرور اعمال می‌شود — BR-44.)
+            در منوی بالای صفحه کاربر آزمایشی را روی <strong>«مدیر سامانه پژوویا»</strong> قرار دهید تا مدیریت کاربران، انتقال و حذف دسته‌بندی‌ها، بازیابی مقالات، بازبینی ممیزی‌شده محتوا و ۶ گزارش مدیریتی فعال شوند.
         </p>
     </div>
 
     <!-- Admin Content -->
     <div id="admin-main-content" class="hidden space-y-8">
-        <!-- Privacy Notice Banner -->
-        <div class="rounded-2xl bg-sage/60 border border-ink/15 px-4 py-3 text-xs text-ink flex items-center justify-between gap-3">
-            <span><strong>حفاظت از حریم خصوصی (NFR-02 / BR-05):</strong> گزارش فعالیت کاربران فقط به‌صورت شمارنده و بدون نمایش متن یادداشت‌ها یا خلاصه‌ها ارائه می‌شود.</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-white text-[11px] font-medium shrink-0">حالت مدیر فعال</span>
+        <!-- Full Authority & Audit Banner -->
+        <div class="rounded-2xl bg-sage/60 border border-ink/15 px-4 py-3 text-xs text-ink flex flex-wrap items-center justify-between gap-3">
+            <span><strong>حاکمیت کامل + پاسخ‌گویی ممیزی (BR-05 / BR-34 / BR-52):</strong> جداول آمار عادی بدون متن خصوصی‌اند و مشاهده یا تعدیل نظارتی محتوای کاربران با ثبت دلیل در گزارش ممیزی RPT-05 ثبت می‌گردد.</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white text-[11px] font-medium shrink-0">مدیر کل (اختیار کامل)</span>
         </div>
 
-        <!-- 1. Users, Categories & Soft-Deleted Restore Grid -->
+        <!-- 1. Users, Categories (w/ Atomic Merge-Delete) & Soft-Deleted Restore Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- Users (FR-06) -->
+            <!-- Users (FR-06, BR-45 Last-Admin Guard) -->
             <div class="lg:col-span-5 bg-white rounded-3xl border border-ink/10 p-5 space-y-3 shadow-xs">
-                <h2 class="text-base font-bold text-ink">مدیریت حساب کاربران (FR-06)</h2>
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-bold text-ink">مدیریت حساب کاربران (FR-06 / BR-45)</h2>
+                    <span class="text-[11px] text-ink/55">حفاظت آخرین مدیر فعال</span>
+                </div>
                 <div id="admin-users-list" class="divide-y divide-ink/10 text-xs"></div>
             </div>
 
-            <!-- Categories (FR-07) -->
+            <!-- Categories (FR-07, BR-46 Atomic Transfer) -->
             <div class="lg:col-span-4 bg-white rounded-3xl border border-ink/10 p-5 space-y-3 shadow-xs">
-                <h2 class="text-base font-bold text-ink">مدیریت دسته‌بندی‌ها (FR-07)</h2>
+                <h2 class="text-base font-bold text-ink">مدیریت دسته‌بندی‌ها (FR-07 / BR-46)</h2>
                 <form id="admin-cat-form" class="flex gap-2">
                     <input id="admin-cat-name" type="text" placeholder="نام دسته‌بندی جدید..." class="flex-1 rounded-full border border-ink/15 bg-paper/50 px-3.5 py-1.5 text-xs" required />
                     <button type="submit" class="px-4 py-1.5 rounded-full bg-ink text-cream text-xs cursor-pointer">ایجاد</button>
                 </form>
+                <div id="admin-cat-transfer-box" class="hidden rounded-2xl bg-gold/55 border border-amber-700/25 p-3 space-y-2 text-xs">
+                    <p id="admin-cat-transfer-msg" class="font-semibold text-ink"></p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="admin-cat-transfer-target" class="flex-1 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs"></select>
+                        <button id="admin-cat-transfer-confirm" type="button" class="px-3 py-1 rounded-full bg-ink text-cream text-xs cursor-pointer">انتقال و حذف</button>
+                        <button id="admin-cat-transfer-cancel" type="button" class="px-2.5 py-1 rounded-full border border-ink/15 text-xs cursor-pointer">انصراف</button>
+                    </div>
+                </div>
                 <div id="admin-cats-list" class="divide-y divide-ink/10 text-xs"></div>
             </div>
 
             <!-- Soft-Deleted Article Restore (FR-50, BR-13, BR-14) -->
             <div class="lg:col-span-3 paper-card rounded-3xl p-5 space-y-3">
                 <h2 class="text-base font-bold text-ink">بازیابی مقالات حذف‌شده (FR-50)</h2>
-                <p class="text-[11px] text-ink/70">طبق BR-14، اشتراک‌های قبلی پس از بازیابی خودکار فعال نمی‌شوند.</p>
+                <p class="text-[11px] text-ink/70">چک یکتایی DOI هنگام بازیابی (BR-13)؛ اشتراک‌های قبلی غیرفعال می‌مانند (BR-14).</p>
                 <div id="admin-deleted-list" class="space-y-2.5 text-xs"></div>
             </div>
         </div>
 
-        <!-- 2. The 4 Required Admin Reports (Phase 1 p. 8 / FR-42 to FR-45) -->
+        <!-- 2. Direct Audited Content Oversight Panel (FR-73, BR-05, BR-52) -->
+        <div class="paper-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 pb-3">
+                <div>
+                    <span class="text-[11px] uppercase tracking-wider text-ink/55">FR-73 · BR-05 · BR-52</span>
+                    <h2 class="text-lg font-bold text-ink">بازبینی، ویرایش و تعدیل نظارتی محتوای خصوصی کاربران (همراه ثبت اجباری ممیزی)</h2>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-terracotta/15 text-red-900 text-[11px] font-semibold">ثبت خودکار در ActivityLog</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end text-xs">
+                <div class="md:col-span-3">
+                    <label for="ovs-type" class="block font-medium text-ink mb-1">نوع محتوا</label>
+                    <select id="ovs-type" class="w-full rounded-full border border-ink/15 bg-white px-3.5 py-2">
+                        <option value="Summary">خلاصه‌های خصوصی (Summary)</option>
+                        <option value="Note">یادداشت‌های شخصی (Note)</option>
+                        <option value="TextAnnotation">حاشیه‌نویسی‌های Reader</option>
+                        <option value="Comment">نظرات و بازخوردها (Comment)</option>
+                    </select>
+                </div>
+                <div class="md:col-span-5">
+                    <label for="ovs-item" class="block font-medium text-ink mb-1">انتخاب رکورد هدف</label>
+                    <select id="ovs-item" class="w-full rounded-full border border-ink/15 bg-white px-3.5 py-2 truncate"></select>
+                </div>
+                <div class="md:col-span-4">
+                    <label for="ovs-reason" class="block font-medium text-ink mb-1">دلیل ممیزی نظارتی * (BR-52)</label>
+                    <input id="ovs-reason" type="text" placeholder="مثال: رسیدگی به گزارش نقض یا اصلاح استناد" class="w-full rounded-full border border-ink/15 bg-white px-3.5 py-2" />
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button id="ovs-view-btn" type="button" class="px-4 py-1.5 rounded-full bg-ink text-cream text-xs font-medium cursor-pointer">مشاهده نظارتی (با ثبت لاگ)</button>
+            </div>
+
+            <div id="ovs-editor-box" class="hidden rounded-2xl bg-white border border-ink/15 p-4 space-y-3 text-xs">
+                <p id="ovs-meta-line" class="text-[11px] text-ink/65"></p>
+                <div id="ovs-title-wrap">
+                    <label for="ovs-edit-title" class="block font-medium text-ink mb-1">عنوان</label>
+                    <input id="ovs-edit-title" type="text" class="w-full rounded-xl border border-ink/15 bg-paper/50 px-3 py-1.5" />
+                </div>
+                <div>
+                    <label for="ovs-edit-content" class="block font-medium text-ink mb-1">متن محتوا / یادداشت / نظر</label>
+                    <textarea id="ovs-edit-content" rows="3" class="w-full rounded-xl border border-ink/15 bg-paper/50 p-2.5"></textarea>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2">
+                    <button id="ovs-save-btn" type="button" class="px-4 py-1.5 rounded-full bg-sage border border-ink/15 text-ink font-semibold cursor-pointer">ذخیره تغییر نظارتی</button>
+                    <button id="ovs-delete-btn" type="button" class="px-4 py-1.5 rounded-full bg-terracotta text-white font-semibold cursor-pointer">حذف نظارتی (با ثبت دلیل)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. All 6 Admin Reports (RPT-01..RPT-06 / FR-42..45, FR-74, FR-75) -->
         <div class="space-y-6">
-            <h2 class="text-xl font-bold text-ink">گزارش‌های مدیریتی (FR-42 تا FR-45)</h2>
+            <h2 class="text-xl font-bold text-ink">گزارش‌های مدیریتی و ممیزی ۶گانه (RPT-01 تا RPT-06)</h2>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Report 1: User Activity (FR-42) -->
+                <!-- RPT-01: User Activity (FR-42) -->
                 <div class="bg-white rounded-3xl border border-ink/10 p-5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-bold text-ink">۱. گزارش فعالیت کاربران (FR-42)</h3>
-                        <span class="text-[11px] text-ink/60">تعداد یادداشت‌ها بدون متن</span>
+                        <h3 class="text-sm font-bold text-ink">۱. گزارش فعالیت کاربران (RPT-01 / FR-42)</h3>
+                        <span class="text-[11px] text-ink/60">تجمیع بدون ضرب دکارتی و بدون متن خصوصی</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-right text-xs">
                             <thead class="bg-paper text-ink/75">
                                 <tr>
                                     <th class="p-2.5">نام کاربر</th>
-                                    <th class="p-2.5">مقالات ثبت‌شده</th>
+                                    <th class="p-2.5">ایمیل</th>
+                                    <th class="p-2.5">مقالات</th>
                                     <th class="p-2.5">تکمیل‌شده</th>
-                                    <th class="p-2.5">تعداد یادداشت (بدون متن)</th>
+                                    <th class="p-2.5">مستندات (شمارنده)</th>
                                 </tr>
                             </thead>
                             <tbody id="rep-user-activity" class="divide-y divide-ink/10"></tbody>
@@ -80,10 +147,10 @@
                     </div>
                 </div>
 
-                <!-- Report 2: Reading Status Distribution (FR-43) with CSS Bar Visualization -->
+                <!-- RPT-02: Reading Status Distribution (FR-43, BR-51) -->
                 <div class="bg-white rounded-3xl border border-ink/10 p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-bold text-ink">۲. گزارش توزیع وضعیت مطالعه (FR-43)</h3>
+                        <h3 class="text-sm font-bold text-ink">۲. گزارش توزیع وضعیت مطالعه (RPT-02 / BR-51)</h3>
                         <div class="flex flex-wrap gap-2 text-xs">
                             <select id="rep2-cat" class="rounded-full border border-ink/15 bg-paper px-3 py-1"></select>
                             <input id="rep2-from" type="date" class="rounded-full border border-ink/15 bg-paper px-2.5 py-1" />
@@ -93,9 +160,12 @@
                     <div id="rep-status-bars" class="space-y-3"></div>
                 </div>
 
-                <!-- Report 3: Article Shares (FR-44) -->
+                <!-- RPT-03: Article Shares (FR-44) -->
                 <div class="bg-white rounded-3xl border border-ink/10 p-5 space-y-3">
-                    <h3 class="text-sm font-bold text-ink">۳. گزارش اشتراک‌گذاری مقالات (FR-44)</h3>
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-ink">۳. گزارش اشتراک‌گذاری مقالات (RPT-03 / FR-44)</h3>
+                        <span id="rep3-rev-rate" class="px-2.5 py-0.5 rounded-full bg-paper text-[11px] font-medium"></span>
+                    </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-right text-xs">
                             <thead class="bg-paper text-ink/75">
@@ -103,9 +173,9 @@
                                     <th class="p-2.5">عنوان مقاله</th>
                                     <th class="p-2.5">صاحب</th>
                                     <th class="p-2.5">گیرنده</th>
-                                    <th class="p-2.5">دسترسی</th>
+                                    <th class="p-2.5">دسترسی (اقلام)</th>
                                     <th class="p-2.5">وضعیت</th>
-                                    <th class="p-2.5">تاریخ ایجاد / لغو</th>
+                                    <th class="p-2.5">تاریخ</th>
                                 </tr>
                             </thead>
                             <tbody id="rep-shares" class="divide-y divide-ink/10"></tbody>
@@ -113,10 +183,10 @@
                     </div>
                 </div>
 
-                <!-- Report 4: Comments & Feedback (FR-45) -->
+                <!-- RPT-04: Comments & Feedback (FR-45) -->
                 <div class="bg-white rounded-3xl border border-ink/10 p-5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-bold text-ink">۴. گزارش نظرات و بازخوردها (FR-45)</h3>
+                        <h3 class="text-sm font-bold text-ink">۴. گزارش نظرات و بازخوردها (RPT-04 / FR-45)</h3>
                         <span id="rep4-total-articles" class="px-2.5 py-0.5 rounded-full bg-paper text-[11px] font-medium"></span>
                     </div>
                     <div class="overflow-x-auto">
@@ -124,7 +194,7 @@
                             <thead class="bg-paper text-ink/75">
                                 <tr>
                                     <th class="p-2.5">عنوان مقاله</th>
-                                    <th class="p-2.5">تعداد نظرات</th>
+                                    <th class="p-2.5">کل نظرات (ساختاریافته)</th>
                                     <th class="p-2.5">مشارکت‌کنندگان</th>
                                     <th class="p-2.5">نویسندگان نظرات</th>
                                 </tr>
@@ -132,6 +202,48 @@
                             <tbody id="rep-comments" class="divide-y divide-ink/10"></tbody>
                         </table>
                     </div>
+                </div>
+
+                <!-- RPT-05: Audit Log, Soft Delete & Admin Oversight (FR-74 / BR-52) -->
+                <div class="bg-white rounded-3xl border border-ink/10 p-5 space-y-3 lg:col-span-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-ink">۵. گزارش ممیزی اقدامات مدیر، حذف نرم و بازیابی (RPT-05 / FR-74)</h3>
+                            <p id="rep5-kpis" class="text-[11px] text-ink/65 mt-0.5"></p>
+                        </div>
+                        <select id="rep5-action-filter" class="rounded-full border border-ink/15 bg-paper px-3 py-1 text-xs">
+                            <option value="all">همه رویدادهای ممیزی</option>
+                            <option value="AdminContentOversight">نظارت مدیر روی محتوای خصوصی</option>
+                            <option value="ArticleSoftDeleted">حذف نرم مقاله</option>
+                            <option value="ArticleRestored">بازیابی مقاله</option>
+                            <option value="BlockedRestoreDoi">انسداد بازیابی (تعارض DOI)</option>
+                            <option value="UserToggled">تعلیق / فعال‌سازی کاربر</option>
+                            <option value="UserRoleChanged">تغییر نقش کاربر</option>
+                            <option value="CategoryMergedAndDeleted">ادغام و حذف دسته‌بندی</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto max-h-72 overflow-y-auto thin-scroll">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-paper text-ink/75">
+                                <tr>
+                                    <th class="p-2.5">زمان</th>
+                                    <th class="p-2.5">نوع رویداد</th>
+                                    <th class="p-2.5">عامل</th>
+                                    <th class="p-2.5">شرح و دلیل ممیزی</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rep-audit-logs" class="divide-y divide-ink/10"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- RPT-06: File Health & External API Status (FR-75) -->
+                <div class="bg-white rounded-3xl border border-ink/10 p-5 space-y-4 lg:col-span-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-ink">۶. گزارش سلامت فایل‌ها و وضعیت APIهای خارجی Crossref و OpenAlex (RPT-06 / FR-75)</h3>
+                        <span id="rep6-api-badge" class="px-3 py-0.5 rounded-full bg-sage text-xs font-semibold"></span>
+                    </div>
+                    <div id="rep6-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
                 </div>
             </div>
         </div>

@@ -41,8 +41,9 @@
     table {
       width: 100%;
       border-collapse: collapse;
+      table-layout: fixed;
       margin: 8px 0 14px;
-      font-size: 8.8pt;
+      font-size: 8.6pt;
     }
     tr {
       break-inside: avoid;
@@ -53,6 +54,8 @@
       padding: 5px 7px;
       vertical-align: top;
       text-align: right;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
     }
     th { background: #1b1d1e; color: #f9f8f2; font-weight: 600; }
     tr:nth-child(even) td { background: #f9f8f2; }
@@ -66,12 +69,16 @@
     }
     code {
       font-family: Consolas, monospace;
-      font-size: 8.5pt;
+      font-size: 8.1pt;
       background: #eceae4;
       padding: 1px 4px;
       border-radius: 4px;
       direction: ltr;
       display: inline-block;
+      max-width: 100%;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
     .ltr { direction: ltr; unicode-bidi: embed; }
     ul { margin: 6px 0 12px; padding-right: 18px; }
@@ -92,13 +99,13 @@
         <tr><th style="width: 32%;">نام و نام خانوادگی دانشجو</th><td>محمد مهدی جهانگیری</td></tr>
         <tr><th>شماره دانشجویی</th><td>4011403202</td></tr>
         <tr><th>عنوان پروژه (مطابق فاز اول)</th><td>Pajuvia | پژوویا — سامانه مطالعه، خلاصه‌نویسی و ارزیابی مقالات علمی</td></tr>
-        <tr><th>فناوری‌های رابط کاربری</th><td>ASP.NET Core MVC (.NET 9)، Razor Views (<code>.cshtml</code>)، HTML5، CSS3، Tailwind CSS v4، Vanilla JavaScript، Mock JSON</td></tr>
+        <tr><th>فناوری‌های رابط کاربری</th><td>ASP.NET Core MVC (.NET 9)، Razor Views (<code>.cshtml</code>)، HTML5، CSS3، Tailwind CSS v4، Vanilla JavaScript، Mock JSON + لایه اعتبارسنجی سرور (<code>DataAnnotations</code>، <code>ModelState</code>، Anti-CSRF، Magic Bytes)</td></tr>
         <tr><th>مخزن Git پروژه</th><td>
           مسیر محلی مخزن (با تاریخچه کامل Commitها):<br />
           <code class="ltr">C:\Users\K C P\.gemini\antigravity\scratch\Pajuvia</code><br />
           <span style="font-size: 8.5pt; color: #555;">(لینک Remote گیت‌هاب/گیت‌لب پس از Push: <code class="ltr">https://github.com/mahdi-jahangeri/Pajuvia</code>)</span>
         </td></tr>
-        <tr><th>نحوه اجرا و مشاهده صفحات</th><td>اجرای دستور <code class="ltr">dotnet run</code> در ریشه مخزن و باز کردن <code class="ltr">http://127.0.0.1:5188</code> (یا پورت نمایش‌داده‌شده در خروجی)</td></tr>
+        <tr><th>نحوه اجرا و مشاهده صفحات</th><td>اجرای دستور <code class="ltr">dotnet run</code> در ریشه مخزن و باز کردن <code class="ltr">http://localhost:5004</code> (طبق <code class="ltr">Properties/launchSettings.json</code>)</td></tr>
       </tbody>
     </table>
 
@@ -111,9 +118,9 @@
   <!-- Section 1: Technology & Design Principles -->
   <h2>۱. فناوری‌ها، ابزارها و تصمیم‌های طراحی رابط کاربری</h2>
   <ul>
-    <li><strong>معماری فرانت‌اند:</strong> ASP.NET Core MVC Views (<code>.cshtml</code>) همراه با لایه‌اوت مشترک <code>Views/Shared/_Layout.cshtml</code> و 9 کنترلر MVC در پوشه <code>Controllers/</code>.</li>
-    <li><strong>استایل‌دهی و طراحی بصری:</strong> Tailwind CSS v4 (کامپایل محلی از <code>Styles/app.css</code> به <code>wwwroot/css/site.css</code>) با پالت کاغذی گرم (<code>#f9f8f2</code> کرم، <code>#f3f2ef</code> کاغذ، <code>#1b1d1e</code> متن، <code>#ffdc7e</code> در حال مطالعه، <code>#d9dcba</code> تمام‌شده، <code>#d9f3fc</code> در صف مطالعه) و تایپوگرافی خوانای <code>Vazirmatn</code> در کنار فونت لاتین <code>Instrument Serif</code>.</li>
-    <li><strong>تعاملات سمت کاربر:</strong> JavaScript خالص در <code>wwwroot/js/</code> (<code>store.js</code>، <code>ui.js</code> و ماژول اختصاصی هر صفحه) با مدیریت وضعیت روی Mock JSON و <code>localStorage</code> بدون نیاز به اتصال پایگاه داده در فاز دوم.</li>
+    <li><strong>معماری فرانت‌اند و اعتبارسنجی ترکیبی دو‌لایه:</strong> ASP.NET Core MVC Views (<code>.cshtml</code>) همراه با لایه‌اوت مشترک <code>Views/Shared/_Layout.cshtml</code> و 9 کنترلر MVC در پوشه <code>Controllers/</code>. افزون بر اعتبارسنجی کلاینت، مدل‌های <code>Models/ValidationModels.cs</code> (دارای <code>DataAnnotations</code> و <code>IValidatableObject</code>)، سرویس <code>Services/PajuviaServerValidator.cs</code> (بررسی امضای باینری فایل Magic Bytes، یکنواخت‌سازی DOI و کنترل <code>http/https</code>)، توکن ضد-CSRF سراسری (<code>AutoValidateAntiforgeryToken</code>) و متدهای <code>[HttpPost]</code> با کنترل <code>ModelState.IsValid</code> در سمت سرور C# فعال‌سازی شده‌اند.</li>
+    <li><strong>استایل‌دهی و طراحی بصری:</strong> Tailwind CSS v4 (کامپایل محلی از <code>Styles/app.css</code> به <code>wwwroot/css/site.css</code>) با پالت کاغذی گرم (<code>#f9f8f2</code> کرم، <code>#f3f2ef</code> کاغذ، <code>#1b1d1e</code> متن) همراه با <strong>سوییچر حالت روز و شب (Light/Dark)</strong> ذخیره شده در <code>localStorage</code>، تایپوگرافی خوانای <code>Vazirmatn</code> و فونت لاتین <code>Instrument Serif</code>.</li>
+    <li><strong>تعاملات سمت کاربر و انطباق کامل با قوانین کسب‌وکار:</strong> JavaScript خالص در <code>wwwroot/js/</code> (<code>store.js</code> به‌همراه کنترل کامل <code>BR-01</code> تا <code>BR-52</code> و ماژول اختصاصی هر صفحه) روی Mock JSON و <code>localStorage</code> بدون نیاز به اتصال پایگاه داده در فاز دوم.</li>
     <li><strong>ملاحظات کاربردپذیری و پرهیز از الگوهای ناسازگار:</strong> در محیط مطالعه مقاله (<code>/Articles/Reader</code>) عمداً از جلوه‌های نمایشی سه‌بعدی (مانند کتاب ورق‌خور <code>rotateY</code> یا چیدمان اسکرول طولانی) استفاده نشده است تا انتخاب دقیق متن مرورگر (<code>window.getSelection()</code>) برای هایلایت، زیرخط و یادداشت متصل به پاراگراف و نسخه فایل (<code>FR-56</code> تا <code>FR-59</code>) بدون هیچ اختلال و خطایی عمل کند.</li>
   </ul>
 
@@ -124,11 +131,11 @@
   <table>
     <thead>
       <tr>
-        <th style="width: 17%;">صفحه و مسیر</th>
-        <th style="width: 22%;">هدف اصلی صفحه</th>
+        <th style="width: 21%;">صفحه و مسیر</th>
+        <th style="width: 21%;">هدف اصلی صفحه</th>
         <th style="width: 12%;">کاربران مجاز</th>
-        <th style="width: 24%;">اطلاعات نمایش‌داده‌شده</th>
-        <th style="width: 25%;">امکانات، عملیات و مسیر دسترسی</th>
+        <th style="width: 22%;">اطلاعات نمایش‌داده‌شده</th>
+        <th style="width: 24%;">امکانات، عملیات و مسیر دسترسی</th>
       </tr>
     </thead>
     <tbody>
@@ -163,51 +170,51 @@
       <tr>
         <td><strong>جست‌وجوی OpenAlex</strong><br /><code class="ltr">/ExternalSearch</code></td>
         <td>کشف آثار علمی از OpenAlex و انتقال جهت بررسی و ثبت</td>
-        <td>پژوهشگر</td>
+        <td>پژوهشگر، مدیر سامانه</td>
         <td>فهرست نتایج آثار علمی شامل عنوان، نویسندگان، مؤسسات، مفاهیم، نشریه و چکیده</td>
-        <td>جست‌وجو بر اساس عنوان/نویسنده/مؤسسه/موضوع، شبیه‌سازی خطای شبکه با راهنمای ثبت دستی، انتخاب نتیجه و ارسال به فرم تأیید (<code>FR-63</code>)، دسترسی از هدر و کتابخانه</td>
+        <td>جست‌وجو بر اساس عنوان/نویسنده/مؤسسه/موضوع، ثبت رویداد سلامت API (<code>RPT-06</code>)، شبیه‌سازی خطای شبکه با راهنمای ثبت دستی، انتخاب نتیجه و ارسال به فرم تأیید (<code>FR-63</code>)</td>
       </tr>
       <tr>
         <td><strong>مطالعه و حاشیه‌نویسی</strong><br /><code class="ltr">/Articles/Reader/{id}</code></td>
         <td>مطالعه مقاله، مدیریت وضعیت و حاشیه‌نویسی متصل به متن</td>
-        <td>پژوهشگر (و دریافت‌کننده مجاز)</td>
+        <td>پژوهشگر، مدیر سامانه، دریافت‌کننده مجاز</td>
         <td>متن بخش‌بندی‌شده نسخه انتخابی فایل، هایلایت‌ها، زیرخط‌ها، یادداشت‌های متنی، حاشیه‌نویسی‌های اشتراکی مجاز، هشدار عدم تطابق نسخه</td>
-        <td>انتخاب متن و اعمال هایلایت سه‌رنگ/زیرخط/یادداشت متنی متصل به صفحه و پاراگراف، ویرایش و حذف حاشیه، مشاهده حاشیه‌های اشتراکی مجاز (<code>FR-30</code>)، تغییر نسخه فایل با کنترل <code>BR-37</code>، نوار سه‌مرحله‌ای وضعیت مطالعه و ثبت شماره صفحه/بخش (<code>FR-54</code>)، دسترسی از کتابخانه و فهرست مطالعه</td>
+        <td>انتخاب متن و اعمال هایلایت سه‌رنگ/زیرخط/یادداشت متنی متصل به صفحه و پاراگراف، ویرایش و حذف حاشیه، ثبت نشانه صفحه (<code>bookmarkOnly</code> با تفکیک <code>statusChangedAt</code> مطابق <code>BR-51</code>)</td>
       </tr>
       <tr>
         <td><strong>فهرست مطالعه شخصی</strong><br /><code class="ltr">/ReadingList</code></td>
-        <td>مدیریت صف مطالعه و وضعیت مستقل هر پژوهشگر</td>
-        <td>پژوهشگر</td>
+        <td>مدیریت صف مطالعه و وضعیت مستقل هر کاربر</td>
+        <td>پژوهشگر، مدیر سامانه</td>
         <td>کارت‌های مقالات شخصی به تفکیک وضعیت «در صف»، «در حال مطالعه» و «تمام‌شده» + موقعیت مطالعه</td>
-        <td>فیلتر بر اساس وضعیت، افزودن بدون تکرار (<code>BR-17</code>)، تغییر مستقل وضعیت (<code>BR-16</code>)، حذف از فهرست شخصی، دسترسی از منوی اصلی و داشبورد</td>
+        <td>فیلتر بر اساس وضعیت، افزودن بدون تکرار (<code>BR-17</code>)، تغییر مستقل وضعیت (<code>BR-16</code>)، حذف از فهرست شخصی</td>
       </tr>
       <tr>
         <td><strong>خلاصه‌ها و یادداشت‌ها</strong><br /><code class="ltr">/Summaries</code></td>
-        <td>ثبت، ویرایش، پیوست فایل و خروجی خلاصه‌ها و یادداشت‌های شخصی</td>
-        <td>پژوهشگر (و ویرایشگر مجاز در اشتراک)</td>
-        <td>کارت‌های خلاصه همراه با پیوست‌ها و کارت‌های یادداشت صفحه‌محور با برچسب حریم خصوصی</td>
-        <td>ایجاد/ویرایش/حذف خلاصه و یادداشت (پیش‌فرض خصوصی <code>BR-21</code>)، پیوست فایل با اعتبارسنجی نوع و حجم (<code>FR-40</code>)، خروجی JSON از محتوای منتخب (<code>FR-53</code>)، دسترسی از هدر و صفحه مطالعه</td>
+        <td>ثبت، ویرایش، پیوست فایل و خروجی خلاصه‌ها و یادداشت‌ها</td>
+        <td>پژوهشگر، مدیر سامانه، ویرایشگر مجاز</td>
+        <td>کارت‌های خلاصه همراه با پیوست‌ها و کارت‌های یادداشت صفحه‌محور با کنترل هم‌زمانی</td>
+        <td>ایجاد/ویرایش/حذف خلاصه و یادداشت (پیش‌فرض خصوصی <code>BR-21</code>؛ ویرایش ممیزی‌شده توسط مدیر با <code>auditReason</code>)، پیوست فایل، خروجی JSON/CSV امن (<code>BR-50</code>)</td>
       </tr>
       <tr>
         <td><strong>اشتراک‌گذاری و نظرات</strong><br /><code class="ltr">/Shares</code></td>
         <td>تنظیم اشتراک مقاله و محتوای خصوصی و ثبت نظر/بازخورد</td>
-        <td>پژوهشگر</td>
+        <td>پژوهشگر، مدیر سامانه</td>
         <td>لیست اشتراک‌های ارسالی، ماتریس انتخاب صریح اقلام خصوصی، اشتراک‌های دریافتی و نظرات ثبت‌شده</td>
-        <td>اشتراک با ۳ سطح دسترسی (<code>BR-27</code>)، منع اشتراک با خود (<code>BR-25</code>) و اشتراک تکراری (<code>BR-26</code>)، اعطا/لغو مجوز انتخابی خلاصه/یادداشت/حاشیه (<code>FR-30</code>)، لغو اشتراک با حفظ نظرات قبلی (<code>BR-31</code>)، ثبت نظر و بازخورد ساختاریافته (<code>FR-35</code>)</td>
+        <td>اشتراک سه‌گانه یکتا (<code>BR-26</code>) با ۳ سطح دسترسی (<code>BR-27</code>)، منع اشتراک با خود (<code>BR-25</code>)، اعطا/لغو مجوز انتخابی، حفظ نظرات پس از لغو (<code>BR-31</code>)، ثبت نظر و بازخورد (<code>FR-35</code>)</td>
       </tr>
       <tr>
         <td><strong>ارزیابی انتقادی و مقایسه</strong><br /><code class="ltr">/ResearchAnalysis</code></td>
         <td>ارزیابی روش‌شناختی مقاله، ثبت شواهد و پروژه مقایسه چند مقاله</td>
-        <td>پژوهشگر</td>
+        <td>پژوهشگر، مدیر سامانه</td>
         <td>امتیازها و تحلیل ۴ معیار ارزیابی، شواهد ارجاعی و پروژه‌های مقایسه در نمای کارت یا جدول</td>
         <td>ثبت ارزیابی چهارمعیاره (<code>FR-36</code>)، اتصال شاهد به صفحه/بخش (<code>FR-37</code>)، ساخت پروژه مقایسه با حداقل ۲ مقاله (<code>FR-38/39</code>)، سوئیچ نمای کارت/جدول و خروجی JSON (<code>FR-53</code>)</td>
       </tr>
       <tr>
         <td><strong>پنل مدیر سامانه</strong><br /><code class="ltr">/Admin</code></td>
-        <td>مدیریت کاربران، دسته‌بندی‌ها، بازیابی و مشاهده ۴ گزارش آماری</td>
-        <td>فقط مدیر سامانه (<code>BR-03</code>)</td>
-        <td>جدول کاربران، دسته‌بندی‌ها، مقالات حذف‌نرم‌شده و ۴ گزارش دقیق فعالیت/وضعیت/اشتراک/نظرات</td>
-        <td>مسدودسازی نقش پژوهشگر (<code>BR-03</code>)، تغییر نقش و فعال/غیرفعال‌سازی کاربر، CRUD دسته‌بندی، بازیابی مقاله با کنترل یکتایی DOI و غیرفعال ماندن اشتراک‌های قبلی (<code>BR-10/14</code>)، فیلتر بازه زمانی و دسته‌بندی گزارش‌ها بدون افشای متن خصوصی (<code>BR-05/34/43</code>)</td>
+        <td>حاکمیت کاربران، ادغام دسته‌بندی، بازبینی ممیزی‌شده محتوای خصوصی و ۶ گزارش تحلیلی</td>
+        <td>فقط مدیر سامانه (<code>BR-03</code>، <code>BR-05</code>، <code>BR-34</code>)</td>
+        <td>جدول کاربران با محافظ آخرین مدیر (<code>BR-45</code>)، دسته‌بندی با انتقال حین حذف (<code>BR-46</code>)، بازیابی مقالات، فرم بازبینی ممیزی‌شده (<code>FR-73</code>) و ۶ گزارش (<code>RPT-01..06</code>) همراه با خروجی CSV/JSON امن</td>
+        <td>اختیار کامل مدیر در تمام بخش‌ها به‌علاوه دسترسی ممیزی‌شده با ثبت اجباری <code>AuditReason</code> (<code>BR-52</code> / <code>AdminContentOversight</code>)، کنترل تداخل DOI هنگام بازیابی (<code>BR-10/14</code>)، خروجی CSV ضدتزریق فرمول (<code>BR-50</code>)</td>
       </tr>
     </tbody>
   </table>
@@ -221,18 +228,18 @@
   <table>
     <thead>
       <tr>
-        <th style="width: 24%;">کلید JSON / موجودیت</th>
-        <th style="width: 48%;">فیلدهای کلیدی نهایی‌شده</th>
-        <th style="width: 28%;">ارتباط با موجودیت فاز ۱</th>
+        <th style="width: 27%;">کلید JSON / موجودیت</th>
+        <th style="width: 47%;">فیلدهای کلیدی نهایی‌شده</th>
+        <th style="width: 26%;">ارتباط با موجودیت فاز ۱</th>
       </tr>
     </thead>
     <tbody>
       <tr><td><code>users</code></td><td><code>id, fullName, email, role ("Researcher"|"Admin"), isActive, affiliation, createdAt</code></td><td>User</td></tr>
       <tr><td><code>categories</code></td><td><code>id, name, slug, description, colorToken, createdAt</code></td><td>Category</td></tr>
       <tr><td><code>tags</code> و <code>articleTags</code></td><td><code>tags: {id, name, ownerUserId, createdAt}</code><br /><code>articleTags: {id, articleId, tagId, assignedByUserId, createdAt}</code></td><td>Tag, ArticleTag (<code>BR-39</code>)</td></tr>
-      <tr><td><code>articles</code></td><td><code>id, title, authors[], year, doi, journal, abstract, categoryId, createdByUserId, currentFileVersionId, isDeleted, deletedAt, createdAt, updatedAt</code></td><td>Article</td></tr>
+      <tr><td><code>articles</code></td><td><code>id, title, authors[], year, doi, journal, abstract, categoryId, externalUrl, createdByUserId, currentFileVersionId, isDeleted, deletedAt, restoredAt, createdAt, updatedAt</code></td><td>Article (<code>BR-49</code>)</td></tr>
       <tr><td><code>articleFiles</code></td><td><code>id, articleId, versionNumber, fileName, fileType, fileSizeBytes, externalUrl, isPrimary, uploadedByUserId, uploadedAt, fullTextSections[]</code></td><td>ArticleFile (نسخه‌بندی فایل)</td></tr>
-      <tr><td><code>userArticles</code></td><td><code>id, userId, articleId, readingStatus ("Queued"|"Reading"|"Completed"), lastPageNumber, lastSectionHeading, addedAt, updatedAt</code></td><td>UserArticle</td></tr>
+      <tr><td><code>userArticles</code></td><td><code>id, userId, articleId, readingStatus ("Queued"|"Reading"|"Completed"), statusChangedAt, lastPageNumber, lastSectionHeading, addedAt, updatedAt</code></td><td>UserArticle (<code>BR-51</code>)</td></tr>
       <tr><td><code>summaries</code> و <code>summaryAttachments</code></td><td><code>summaries: {id, articleId, authorUserId, title, content, isPrivate, createdAt, updatedAt}</code><br /><code>summaryAttachments: {id, summaryId, fileName, fileType, fileSizeBytes, uploadedAt}</code></td><td>Summary, SummaryAttachment</td></tr>
       <tr><td><code>notes</code></td><td><code>id, articleId, authorUserId, title, content, pageNumber, sectionLabel, isPrivate, createdAt, updatedAt</code></td><td>Note</td></tr>
       <tr><td><code>textAnnotations</code></td><td><code>id, articleId, articleFileId, fileVersionNumber, authorUserId, type ("Highlight"|"Underline"|"TextNote"), pageNumber, sectionId, paragraphId, startOffset, endOffset, selectedText, noteText, color, isPrivate, isLocationUnresolved, createdAt, updatedAt</code></td><td>TextAnnotation (<code>FR-56..60</code>)</td></tr>
@@ -240,7 +247,7 @@
       <tr><td><code>comments</code></td><td><code>id, articleId, targetType, targetId, sectionReference, authorUserId, body, isStructuredFeedback, createdAt</code></td><td>Comment</td></tr>
       <tr><td><code>evaluations</code> و <code>evidenceAnnotations</code></td><td><code>evaluations: {id, articleId, evaluatorUserId, methodologyScore, methodologyNotes, sampleScore, sampleNotes, analysisScore, analysisNotes, resultsScore, resultsNotes, overallVerdict, ...}</code><br /><code>evidenceAnnotations: {id, evaluationId, articleId, pageNumber, sectionLabel, quoteExcerpt, claimRelation, createdAt}</code></td><td>Evaluation, EvidenceAnnotation</td></tr>
       <tr><td><code>comparisonProjects</code> و <code>comparisonItems</code></td><td><code>comparisonProjects: {id, ownerUserId, title, researchQuestion, criteria[], similarities, differences, researchGaps, synthesisConclusion, ...}</code><br /><code>comparisonItems: {id, comparisonProjectId, articleId, keyFindings, methodologySummary, limitations, addedAt}</code></td><td>ComparisonProject, ComparisonItem</td></tr>
-      <tr><td><code>activityLogs</code> و <code>notifications</code></td><td><code>activityLogs: {id, actorUserId, actionType, entityType, entityId, metadataSummary, createdAt}</code><br /><code>notifications: {id, userId, title, message, isRead, relatedUrl, createdAt}</code></td><td>ActivityLog, اعلان‌ها (<code>FR-55</code>)</td></tr>
+      <tr><td><code>activityLogs</code> و <code>notifications</code></td><td><code>activityLogs: {id, actorUserId, actionType, entityType, entityId, metadataSummary, auditReason, createdAt}</code><br /><code>notifications: {id, userId, title, message, isRead, relatedUrl, createdAt}</code></td><td>ActivityLog (<code>BR-52</code>), اعلان‌ها (<code>FR-55</code>)</td></tr>
       <tr><td><code>crossref-mock.json</code> و <code>openalex-mock.json</code></td><td><code>records[]</code> (پاسخ فراداده DOI برای Crossref) و <code>results[]</code> (نتایج جست‌وجو برای OpenAlex)</td><td>پاسخ استاندارد APIهای خارجی</td></tr>
     </tbody>
   </table>
@@ -250,9 +257,9 @@
   <table>
     <thead>
       <tr>
-        <th style="width: 22%;">صفحه</th>
-        <th style="width: 34%;">نیازمندی‌های مرتبط (FR)</th>
-        <th style="width: 24%;">Use Case مرتبط</th>
+        <th style="width: 26%;">صفحه</th>
+        <th style="width: 32%;">نیازمندی‌های مرتبط (FR)</th>
+        <th style="width: 22%;">Use Case مرتبط</th>
         <th style="width: 20%;">نقش‌های مجاز</th>
       </tr>
     </thead>
@@ -273,55 +280,55 @@
         <td>کتابخانه مقالات، جست‌وجو و فیلتر (<code>/Articles</code>)</td>
         <td>FR-11, FR-12, FR-15, FR-16, FR-17, FR-18, FR-52</td>
         <td>UC-02, UC-03, UC-07</td>
-        <td>پژوهشگر، مدیر سامانه (مشاهده عمومی؛ برچسب و مطالعه فقط پژوهشگر)</td>
+        <td>پژوهشگر، مدیر سامانه (دسترسی کامل کتابخانه و برچسب‌گذاری)</td>
       </tr>
       <tr>
         <td>ثبت/ویرایش مقاله و Crossref DOI (<code>/Articles/Create</code>, <code>Edit</code>)</td>
         <td>FR-08, FR-09, FR-10, FR-11, FR-13, FR-14, FR-40, FR-61, FR-63, FR-64, FR-65</td>
         <td>UC-02, UC-13</td>
-        <td>پژوهشگر، مدیر مجاز (ثبت و ویرایش طبق BR-08)</td>
+        <td>پژوهشگر، مدیر سامانه (ثبت و ویرایش طبق BR-08)</td>
       </tr>
       <tr>
         <td>جست‌وجوی خارجی OpenAlex (<code>/ExternalSearch</code>)</td>
         <td>FR-62, FR-63, FR-64, FR-65</td>
         <td>UC-14</td>
-        <td>پژوهشگر (+ سرویس OpenAlex)</td>
+        <td>پژوهشگر، مدیر سامانه (+ سرویس OpenAlex)</td>
       </tr>
       <tr>
         <td>مطالعه مقاله و حاشیه‌نویسی متنی (<code>/Articles/Reader/{id}</code>)</td>
         <td>FR-10, FR-11, FR-12, FR-13, FR-20, FR-21, FR-22, FR-41, FR-54, FR-56, FR-57, FR-58, FR-59, FR-60</td>
         <td>UC-02, UC-04, UC-06</td>
-        <td>پژوهشگر (مالک یا دریافت‌کننده اشتراک مجاز)</td>
+        <td>پژوهشگر، مدیر سامانه (یا دریافت‌کننده اشتراک مجاز)</td>
       </tr>
       <tr>
         <td>فهرست مطالعه شخصی (<code>/ReadingList</code>)</td>
         <td>FR-18, FR-19, FR-20, FR-21, FR-22</td>
         <td>UC-04</td>
-        <td>پژوهشگر</td>
+        <td>پژوهشگر، مدیر سامانه</td>
       </tr>
       <tr>
         <td>خلاصه‌ها، یادداشت‌ها و پیوست‌ها (<code>/Summaries</code>)</td>
         <td>FR-23, FR-24, FR-25, FR-26, FR-27, FR-40, FR-41, FR-53</td>
         <td>UC-05</td>
-        <td>پژوهشگر (و گیرنده دارای مجوز CollaborateAndEdit)</td>
+        <td>پژوهشگر، مدیر سامانه (و ویرایشگر مجاز در اشتراک)</td>
       </tr>
       <tr>
         <td>اشتراک‌گذاری، مجوزها و نظرات (<code>/Shares</code>)</td>
         <td>FR-28, FR-29, FR-30, FR-31, FR-32, FR-33, FR-34, FR-35</td>
         <td>UC-08</td>
-        <td>پژوهشگر (و ثبت نظر در صورت مجوز)</td>
+        <td>پژوهشگر، مدیر سامانه (و ثبت نظر در صورت مجوز)</td>
       </tr>
       <tr>
         <td>ارزیابی انتقادی و مقایسه چند مقاله (<code>/ResearchAnalysis</code>)</td>
         <td>FR-36, FR-37, FR-38, FR-39, FR-53</td>
         <td>UC-09, UC-10</td>
-        <td>پژوهشگر</td>
+        <td>پژوهشگر، مدیر سامانه</td>
       </tr>
       <tr>
-        <td>پنل مدیر سامانه و گزارش‌ها (<code>/Admin</code>)</td>
-        <td>FR-04, FR-05, FR-06, FR-07, FR-42, FR-43, FR-44, FR-45, FR-50</td>
+        <td>پنل مدیر سامانه و گزارش‌های ۶گانه (<code>/Admin</code>)</td>
+        <td>FR-04..08, FR-42..45, FR-50, FR-71, FR-73..76, BR-05, BR-45..52</td>
         <td>UC-01, UC-11, UC-12</td>
-        <td>فقط مدیر سامانه</td>
+        <td>فقط مدیر سامانه (با دسترسی کامل پژوهشی + ممیزی محتوا)</td>
       </tr>
     </tbody>
   </table>
@@ -331,7 +338,7 @@
     <ul>
       <li><strong><code>FR-46</code> تا <code>FR-49</code> (ذخیره اطلاعات کاربران، مقالات، خلاصه‌ها، یادداشت‌ها، اشتراک‌ها، مجوزها و نظرات در پایگاه داده):</strong> مطابق بخش اول دستورالعمل فاز دوم، تمرکز این فاز صرفاً بر رابط کاربری است و نیازی به اتصال پایگاه داده (SQL Server / EF Core) نیست؛ داده‌ها در این مرحله با Mock JSON و <code>localStorage</code> مدیریت می‌شوند تا در فازهای بعدی روی پایگاه داده ذخیره شوند.</li>
       <li><strong><code>FR-51</code> (حفظ سوابق نظرات و فعالیت‌های مرتبط در پایگاه داده):</strong> در فاز دوم حفظ نظرات پس از لغو اشتراک (<code>BR-31</code>) و ثبت رویدادها در آرایه‌های <code>comments</code> و <code>activityLogs</code> فایل JSON پیاده‌سازی شده و ماندگاری دائمی آن در لایه Persistence فازهای بعدی انجام می‌شود.</li>
-      <li><strong><code>FR-05</code> و <code>BR-44</code> (کنترل مجوزها در سمت سرور):</strong> در رابط کاربری مسیرها و کنترل‌های دسترسی بر اساس نقش شبیه‌سازی و تفکیک شده‌اند (برای نمونه مسدودشدن پنل مدیر در نقش پژوهشگر)، اما اعمال نهایی امنیت و مجوزدهی سمت سرور مطابق <code>BR-44</code> در فاز پیاده‌سازی بک‌اند انجام خواهد شد.</li>
+      <li><strong><code>FR-05</code> و <code>BR-44</code> (کنترل و اعتبارسنجی سمت سرور):</strong> علاوه بر شبیه‌سازی کنترل دسترسی کلاینتی در محیط بدون پایگاه داده، هم‌اکنون لایه اعتبارسنجی واقعی سمت سرور (مدل‌های تایپ‌شده <code>ValidationModels.cs</code>، بررسی <code>ModelState.IsValid</code>، کنترل AntiForgery با <code>RequestVerificationToken</code> و بررسی باینری Magic Bytes فایل‌ها در کنترلرهای <code>[HttpPost]</code>) پیش از ثبت در <code>localStorage</code> اجرا می‌شود و کنترل نهایی نشست و دیتابیس در فاز بک‌اند تکمیل خواهد شد.</li>
     </ul>
   </div>
 

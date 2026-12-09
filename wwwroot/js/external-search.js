@@ -51,20 +51,13 @@
     }
 
     async function runSearch() {
-        const user = PajuviaStore.getCurrentUser();
         const fb = document.getElementById("oa-feedback");
-        if (user && user.role === "Admin") {
-            document.getElementById("oa-results").innerHTML = "";
-            fb.className = "rounded-2xl border border-amber-700/25 bg-gold/65 p-4 text-xs sm:text-sm text-ink";
-            fb.textContent = "طبق ماتریس دسترسی فاز اول، جست‌وجو و ثبت مقاله از OpenAlex مخصوص نقش پژوهشگر است (در صورت فعالیت به‌عنوان پژوهشگر با حساب پژوهشگر وارد شوید).";
-            fb.classList.remove("hidden");
-            return;
-        }
         const q = document.getElementById("oa-query").value.trim().toLowerCase();
         const simErr = document.getElementById("oa-simulate-error").checked;
         fb.classList.add("hidden");
 
         if (simErr) {
+            PajuviaStore.recordExternalApiEvent("OpenAlex", q || "*", false, "خطا یا تایم‌اوت شبیه‌سازی‌شده در OpenAlex API");
             document.getElementById("oa-results").innerHTML = "";
             fb.className = "rounded-2xl border border-amber-700/25 bg-gold/65 p-4 text-xs sm:text-sm text-ink";
             fb.innerHTML = `خطا یا زمان‌بر شدن پاسخ OpenAlex (NFR-06 / BR-41): ورود دستی مقاله همچنان بدون توقف در دسترس است ← <a href="/Articles/Create" class="underline font-bold">ثبت دستی مقاله</a>`;
@@ -76,6 +69,9 @@
         const matched = !q
             ? data.results
             : data.results.filter(r => [r.title, r.journal, r.doi, ...r.authors, ...r.institutions, ...r.concepts, r.abstract].join(" ").toLowerCase().includes(q));
+        if (q) {
+            PajuviaStore.recordExternalApiEvent("OpenAlex", q, true, `جست‌وجوی OpenAlex با ${matched.length} نتیجه`);
+        }
         renderResults(matched);
     }
 

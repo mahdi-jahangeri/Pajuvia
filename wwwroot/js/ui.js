@@ -134,6 +134,26 @@
         const iconOpen = document.getElementById("pj-menu-icon-open");
         const iconClose = document.getElementById("pj-menu-icon-close");
 
+        function syncThemeLabels() {
+            const isDark = document.documentElement.classList.contains("dark");
+            const tIcon = document.getElementById("pj-theme-icon");
+            const tLabel = document.getElementById("pj-theme-label");
+            if (tIcon) tIcon.textContent = isDark ? "☀️" : "🌙";
+            if (tLabel) tLabel.textContent = isDark ? "حالت روز" : "حالت شب";
+        }
+        syncThemeLabels();
+
+        ["pj-theme-toggle", "pj-theme-toggle-mobile"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener("click", () => {
+                    const isDark = document.documentElement.classList.toggle("dark");
+                    try { localStorage.setItem("pajuvia_theme", isDark ? "dark" : "light"); } catch (_) {}
+                    syncThemeLabels();
+                });
+            }
+        });
+
         let isDrawerOpen = false;
         let lastScrollY = window.scrollY;
 
@@ -278,6 +298,43 @@
         }
     }
 
+    function getCsrfToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
+    }
+
+    async function validateOnServer(endpoint, dataOrFormData) {
+        const isFormData = typeof FormData !== "undefined" && dataOrFormData instanceof FormData;
+        const headers = {
+            "RequestVerificationToken": getCsrfToken(),
+            "X-Requested-With": "XMLHttpRequest"
+        };
+        if (!isFormData) {
+            headers["Content-Type"] = "application/json";
+        }
+        try {
+            const resp = await fetch(endpoint, {
+                method: "POST",
+                headers,
+                body: isFormData ? dataOrFormData : JSON.stringify(dataOrFormData)
+            });
+            const json = await resp.json().catch(() => null);
+            if (!resp.ok || !json || json.ok === false) {
+                return {
+                    ok: false,
+                    error: json?.error || `اعتبارسنجی سرور ناموفق بود (HTTP ${resp.status}).`,
+                    errors: json?.errors || []
+                };
+            }
+            return json;
+        } catch (_) {
+            return {
+                ok: false,
+                error: "خطا در ارتباط با سرور جهت اعتبارسنجی ورودی.",
+                errors: []
+            };
+        }
+    }
+
     global.PajuviaUI = {
         STATUS_META,
         PERMISSION_LABELS,
@@ -288,6 +345,7 @@
         populateHeaderControls,
         observeReveals,
         downloadTextFile,
+        validateOnServer,
         bootPage
     };
 })(window);

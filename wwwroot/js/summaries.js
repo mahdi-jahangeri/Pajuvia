@@ -23,10 +23,12 @@
         }
 
         const mySummaries = db.summaries.filter(s =>
-            s.authorUserId === user.id || PajuviaStore.canUserEditContent(user.id, s.articleId, "Summary", s.id, s.authorUserId)
+            s.authorUserId === user.id ||
+            (user.role !== "Admin" && PajuviaStore.canUserEditContent(user.id, s.articleId, "Summary", s.id, s.authorUserId))
         );
         const myNotes = db.notes.filter(n =>
-            n.authorUserId === user.id || PajuviaStore.canUserEditContent(user.id, n.articleId, "Note", n.id, n.authorUserId)
+            n.authorUserId === user.id ||
+            (user.role !== "Admin" && PajuviaStore.canUserEditContent(user.id, n.articleId, "Note", n.id, n.authorUserId))
         );
 
         sumList.innerHTML = mySummaries.length === 0
@@ -145,17 +147,35 @@
             document.getElementById("note-cancel-edit").classList.add("hidden");
         });
 
-        sumForm.addEventListener("submit", e => {
+        sumForm.addEventListener("submit", async e => {
             e.preventDefault();
             const fInput = document.getElementById("sum-attachment");
             const f = fInput.files && fInput.files[0];
             const attachment = f ? { fileName: f.name, fileType: f.type, fileSizeBytes: f.size } : null;
 
+            const sumId = document.getElementById("sum-edit-id").value || "";
+            const articleId = document.getElementById("sum-article").value;
+            const title = document.getElementById("sum-title").value;
+            const content = document.getElementById("sum-content").value;
+
+            const fd = new FormData();
+            if (sumId) fd.append("Id", sumId);
+            fd.append("ArticleId", articleId || "");
+            fd.append("Title", title);
+            fd.append("Content", content);
+            if (f) fd.append("AttachmentFile", f);
+
+            const srv = await PajuviaUI.validateOnServer("/Summaries/ValidateSummary", fd);
+            if (!srv.ok) {
+                if (f) PajuviaStore.validateFile(f.name, f.size);
+                return PajuviaUI.showToast(srv.error, "error");
+            }
+
             const res = PajuviaStore.saveSummary({
-                id: document.getElementById("sum-edit-id").value || null,
-                articleId: document.getElementById("sum-article").value,
-                title: document.getElementById("sum-title").value,
-                content: document.getElementById("sum-content").value,
+                id: sumId || null,
+                articleId,
+                title: srv.title || title,
+                content,
                 attachment
             });
             if (!res.ok) return PajuviaUI.showToast(res.error, "error");
@@ -168,16 +188,20 @@
             render(PajuviaStore.getState());
         });
 
-        noteForm.addEventListener("submit", e => {
+        noteForm.addEventListener("submit", async e => {
             e.preventDefault();
-            const res = PajuviaStore.saveNote({
+            const notePayload = {
                 id: document.getElementById("note-edit-id").value || null,
                 articleId: document.getElementById("note-article").value,
                 title: document.getElementById("note-title").value,
-                pageNumber: document.getElementById("note-page").value,
+                pageNumber: parseInt(document.getElementById("note-page").value, 10) || 0,
                 sectionLabel: document.getElementById("note-section").value,
                 content: document.getElementById("note-content").value
-            });
+            };
+            const srv = await PajuviaUI.validateOnServer("/Summaries/ValidateNote", notePayload);
+            if (!srv.ok) return PajuviaUI.showToast(srv.error, "error");
+
+            const res = PajuviaStore.saveNote(notePayload);
             if (!res.ok) return PajuviaUI.showToast(res.error, "error");
 
             document.getElementById("note-edit-id").value = "";
