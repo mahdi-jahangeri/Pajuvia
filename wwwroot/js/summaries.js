@@ -136,14 +136,14 @@
         document.getElementById("sum-cancel-edit").addEventListener("click", () => {
             document.getElementById("sum-edit-id").value = "";
             sumForm.reset();
-            document.getElementById("sum-form-heading").textContent = "ثبت خلاصه جدید (FR-23)";
+            document.getElementById("sum-form-heading").textContent = "ثبت خلاصه جدید";
             document.getElementById("sum-cancel-edit").classList.add("hidden");
         });
 
         document.getElementById("note-cancel-edit").addEventListener("click", () => {
             document.getElementById("note-edit-id").value = "";
             noteForm.reset();
-            document.getElementById("note-form-heading").textContent = "ثبت یادداشت شخصی (FR-26)";
+            document.getElementById("note-form-heading").textContent = "ثبت یادداشت شخصی";
             document.getElementById("note-cancel-edit").classList.add("hidden");
         });
 
@@ -182,7 +182,7 @@
 
             document.getElementById("sum-edit-id").value = "";
             sumForm.reset();
-            document.getElementById("sum-form-heading").textContent = "ثبت خلاصه جدید (FR-23)";
+            document.getElementById("sum-form-heading").textContent = "ثبت خلاصه جدید";
             document.getElementById("sum-cancel-edit").classList.add("hidden");
             PajuviaUI.showToast("خلاصه با موفقیت ثبت شد.", "success");
             render(PajuviaStore.getState());
@@ -206,7 +206,7 @@
 
             document.getElementById("note-edit-id").value = "";
             noteForm.reset();
-            document.getElementById("note-form-heading").textContent = "ثبت یادداشت شخصی (FR-26)";
+            document.getElementById("note-form-heading").textContent = "ثبت یادداشت شخصی";
             document.getElementById("note-cancel-edit").classList.add("hidden");
             PajuviaUI.showToast("یادداشت شخصی ثبت شد.", "success");
             render(PajuviaStore.getState());
@@ -223,7 +223,7 @@
                 notes: db.notes.filter(n => n.authorUserId === user.id)
             };
             PajuviaUI.downloadTextFile("pajuvia-my-summaries-notes.json", JSON.stringify(exportPayload, null, 2));
-            PajuviaUI.showToast("فایل خروجی خلاصه‌ها و یادداشت‌ها دانلود شد (FR-53).", "success");
+            PajuviaUI.showToast("فایل خروجی خلاصه‌ها و یادداشت‌ها دانلود شد.", "success");
         });
     });
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "source": "OpenAlex API (Mock Snapshot for Phase 2)",
+  "source": "OpenAlex Bibliographic Registry",
   "results": [
     {
       "openAlexId": "https://openalex.org/W4391208811",
@@ -17,13 +17,13 @@
     {
       "openAlexId": "https://openalex.org/W4398841205",
       "doi": "10.1109/TSE.2025.3351902",
-      "title": "Designing Low-Latency Razor MVC Interfaces with Utility-First CSS Systems",
+      "title": "Server-Side View Composition and Utility-First CSS Performance in Web Applications",
       "authors": ["L. Zhao", "C. Okafor"],
       "institutions": ["University of Waterloo", "TU Delft"],
       "concepts": ["ASP.NET Core MVC", "Tailwind CSS", "Web Architecture"],
       "year": 2025,
       "journal": "IEEE Transactions on Software Engineering",
-      "abstract": "تحلیل معماری‌های ترکیبی Razor Views و Tailwind CSS از منظر سرعت توسعه رابط کاربری و کاهش پیچیدگی وابستگی‌های سمت کلاینت.",
+      "abstract": "تحلیل کارایی الگوهای رندر سمت سرور و چارچوب‌های CSS مبتنی بر کلاس‌های کاربردی در سرعت بارگذاری و نگهداری برنامه‌های وب.",
       "suggestedCategoryId": "cat-1"
     },
     {

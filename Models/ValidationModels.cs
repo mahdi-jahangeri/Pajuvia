@@ -142,7 +142,7 @@ public class ShareValidationRequest : IValidatableObject
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (PermissionLevel is not ("ViewOnly" or "ViewAndComment" or "CollaborateAndEdit"))
-            yield return new ValidationResult("سطح دسترسی انتخاب‌شده معتبر نیست (BR-27).", [nameof(PermissionLevel)]);
+            yield return new ValidationResult("سطح دسترسی انتخاب‌شده معتبر نیست.", [nameof(PermissionLevel)]);
     }
 }
 
@@ -231,7 +231,7 @@ public class ComparisonValidationRequest : IValidatableObject
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (ArticleIds == null || ArticleIds.Distinct().Count() < 2)
-            yield return new ValidationResult("در بررسی سرور، پروژه مقایسه باید حداقل ۲ مقاله غیرتکراری داشته باشد (FR-38).", [nameof(ArticleIds)]);
+            yield return new ValidationResult("پروژه مقایسه باید حداقل ۲ مقاله غیرتکراری داشته باشد.", [nameof(ArticleIds)]);
     }
 }
 
@@ -253,8 +253,8 @@ public class OversightValidationRequest : IValidatableObject
     [Required(ErrorMessage = "نوع عملیات نظارتی مشخص نیست.")]
     public string Action { get; set; } = "view";
 
-    [Required(ErrorMessage = "دلیل ممیزی نظارتی برای ثبت در ActivityLog الزامی است (BR-52).")]
-    [MinLength(3, ErrorMessage = "دلیل ممیزی باید حداقل ۳ کاراکتر معنی‌دار باشد (BR-52).")]
+    [Required(ErrorMessage = "وارد کردن دلیل ممیزی نظارتی الزامی است.")]
+    [MinLength(3, ErrorMessage = "دلیل ممیزی باید حداقل ۳ کاراکتر باشد.")]
     public string AuditReason { get; set; } = "";
 
     public string? UpdatedContent { get; set; }

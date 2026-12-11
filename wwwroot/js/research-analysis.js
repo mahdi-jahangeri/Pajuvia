@@ -36,7 +36,6 @@
             });
         }
 
-        // Evidence list — strictly scoped to active researcher's evaluation (BR-04 / privacy)
         const evListEl = document.getElementById("evidence-list");
         const relLabel = { Supporting: "مؤید", Limitation: "محدودیت", Contradicting: "متعارض" };
         const relClass = { Supporting: "bg-sage", Limitation: "bg-gold", Contradicting: "bg-terracotta/25" };
@@ -56,7 +55,6 @@
                 </div>
             `).join("");
 
-        // Comparison checkboxes + dynamic per-article inputs
         const chkBox = document.getElementById("cmp-article-checkboxes");
         const prevChecked = new Set([...document.querySelectorAll('input[name="cmp-art"]:checked')].map(c => c.value));
         chkBox.innerHTML = activeArticles.map(a => `
@@ -94,7 +92,6 @@
         });
         renderPerArticleComparisonInputs();
 
-        // Switcher buttons styling
         document.querySelectorAll("[data-cmp-view]").forEach(btn => {
             const active = btn.getAttribute("data-cmp-view") === comparisonViewMode;
             btn.className = active
@@ -102,7 +99,6 @@
                 : "px-3.5 py-1 rounded-full text-ink/75 hover:text-ink cursor-pointer";
         });
 
-        // Render Comparison Projects owned by active researcher
         const cmpEl = document.getElementById("comparison-projects-container");
         const myProjects = user ? db.comparisonProjects.filter(p => p.ownerUserId === user.id) : [];
         if (myProjects.length === 0) {
@@ -273,7 +269,7 @@
                 comparisonItems: db.comparisonItems
             };
             PajuviaUI.downloadTextFile("pajuvia-evaluation-comparison.json", JSON.stringify(payload, null, 2));
-            PajuviaUI.showToast("خروجی ارزیابی و مقایسه دریافت شد (FR-53).", "success");
+            PajuviaUI.showToast("خروجی ارزیابی و مقایسه دانلود شد.", "success");
         });
     });
 

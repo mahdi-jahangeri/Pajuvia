@@ -37,14 +37,13 @@
         const catSel = document.getElementById("art-category");
         catSel.innerHTML = db.categories.map(c => `<option value="${c.id}">${PajuviaUI.escapeHtml(c.name)}</option>`).join("");
 
-        // Check if draft imported from OpenAlex page
         const pendingOpenAlex = sessionStorage.getItem("pajuvia_pending_import");
         if (!articleId && pendingOpenAlex) {
             try {
                 const parsed = JSON.parse(pendingOpenAlex);
                 fillFormFromRecord(parsed);
                 sessionStorage.removeItem("pajuvia_pending_import");
-                PajuviaUI.showToast("اطلاعات انتخاب‌شده از OpenAlex منتقل شد؛ لطفاً بررسی و ذخیره کنید (FR-63).", "info");
+                PajuviaUI.showToast("اطلاعات انتخاب‌شده از OpenAlex منتقل شد؛ لطفاً بررسی و ذخیره کنید.", "info");
             } catch (_) {}
         }
 
@@ -89,8 +88,8 @@
             }
 
             if (simErr) {
-                PajuviaStore.recordExternalApiEvent("Crossref", doi, false, "خطای شبیه‌سازی‌شده در ارتباط با Crossref");
-                errorBox.textContent = "خطا در ارتباط با Crossref (شبیه‌سازی‌شده): طبق قانون BR-41 و FR-64، فرم ورود دستی همچنان فعال است و می‌توانید اطلاعات را دستی وارد کنید.";
+                PajuviaStore.recordExternalApiEvent("Crossref", doi, false, "خطا در ارتباط با Crossref");
+                errorBox.textContent = "خطا در ارتباط با Crossref: فرم ورود دستی همچنان فعال است و می‌توانید اطلاعات را به‌صورت دستی وارد کنید.";
                 errorBox.classList.remove("hidden");
                 return;
             }
@@ -99,8 +98,8 @@
             const canonTarget = PajuviaStore.canonicalizeDoi(doi);
             const found = mock.records.find(r => PajuviaStore.canonicalizeDoi(r.doi) === canonTarget);
             if (!found) {
-                PajuviaStore.recordExternalApiEvent("Crossref", doi, true, "استعلام Crossref بدون نتیجه (Not Found)");
-                errorBox.textContent = "نتیجه‌ای برای این DOI در پاسخ Crossref یافت نشد. طبق FR-64 می‌توانید مشخصات را به صورت دستی در فرم زیر ثبت کنید.";
+                PajuviaStore.recordExternalApiEvent("Crossref", doi, true, "استعلام Crossref بدون نتیجه");
+                errorBox.textContent = "نتیجه‌ای برای این DOI در پاسخ Crossref یافت نشد. می‌توانید مشخصات را به‌صورت دستی در فرم زیر ثبت کنید.";
                 errorBox.classList.remove("hidden");
                 return;
             }
@@ -158,7 +157,7 @@
 
             const srv = await PajuviaUI.validateOnServer("/Articles/ValidateSave", fd);
             if (!srv.ok) {
-                if (f) PajuviaStore.validateFile(f.name, f.size); // ensures RPT-06 log when file rejected
+                if (f) PajuviaStore.validateFile(f.name, f.size);
                 fb.className = "rounded-2xl border border-red-300 bg-red-50 p-3.5 text-xs text-red-800";
                 fb.textContent = srv.error;
                 fb.classList.remove("hidden");

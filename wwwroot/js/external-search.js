@@ -13,7 +13,7 @@
     function renderResults(items) {
         const container = document.getElementById("oa-results");
         if (!items.length) {
-            container.innerHTML = `<div class="md:col-span-2 py-8 text-center text-sm text-ink/65">نتیجه‌ای یافت نشد. طبق FR-64 می‌توانید از <a href="/Articles/Create" class="underline font-medium text-ink">فرم ثبت دستی مقاله</a> استفاده کنید.</div>`;
+            container.innerHTML = `<div class="md:col-span-2 py-8 text-center text-sm text-ink/65">نتیجه‌ای یافت نشد. می‌توانید از <a href="/Articles/Create" class="underline font-medium text-ink">فرم ثبت دستی مقاله</a> استفاده کنید.</div>`;
             return;
         }
 
@@ -33,7 +33,7 @@
                     </div>
                 </div>
                 <div class="pt-3 border-t border-ink/10 flex items-center justify-between">
-                    <span class="text-[11px] text-ink/55">نیازمند بررسی و تأیید پیش از ثبت (FR-63)</span>
+                    <span class="text-[11px] text-ink/55">بازبینی و تأیید پیش از ثبت</span>
                     <button type="button" data-import-idx="${idx}" class="px-4 py-2 rounded-full bg-ink text-cream text-xs font-medium hover:opacity-90 cursor-pointer">
                         انتخاب و بررسی برای ثبت
                     </button>
@@ -57,10 +57,10 @@
         fb.classList.add("hidden");
 
         if (simErr) {
-            PajuviaStore.recordExternalApiEvent("OpenAlex", q || "*", false, "خطا یا تایم‌اوت شبیه‌سازی‌شده در OpenAlex API");
+            PajuviaStore.recordExternalApiEvent("OpenAlex", q || "*", false, "خطا یا وقفه زمانی در ارتباط با OpenAlex API");
             document.getElementById("oa-results").innerHTML = "";
             fb.className = "rounded-2xl border border-amber-700/25 bg-gold/65 p-4 text-xs sm:text-sm text-ink";
-            fb.innerHTML = `خطا یا زمان‌بر شدن پاسخ OpenAlex (NFR-06 / BR-41): ورود دستی مقاله همچنان بدون توقف در دسترس است ← <a href="/Articles/Create" class="underline font-bold">ثبت دستی مقاله</a>`;
+            fb.innerHTML = `خطا در دریافت پاسخ از OpenAlex: ثبت دستی مقاله همچنان در دسترس است ← <a href="/Articles/Create" class="underline font-bold">ثبت دستی مقاله</a>`;
             fb.classList.remove("hidden");
             return;
         }

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://pajuvia.ir/schemas/pajuvia-db.schema.json",
-  "title": "Pajuvia Locked Data Schema (Phase 2 Final Contract)",
-  "description": "ساختار نهایی و قفل‌شده داده‌های سامانه پژوویا (مبتنی بر ۱۹ موجودیت سند فاز اول) برای حفظ یکپارچگی تا فاز پنجم",
+  "title": "Pajuvia Data Schema",
+  "description": "ساختار داده‌های سامانه مدیریت مقالات و مطالعه علمی پژوویا",
   "type": "object",
   "required": [
     "schemaVersion",

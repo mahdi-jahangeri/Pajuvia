@@ -1,14 +1,9 @@
-/**
- * Pajuvia Phase 2 Client-Side State & Business Rules Engine
- * Loads locked mock JSON (/data/pajuvia-db.json) and persists interactive changes in localStorage.
- * Enforces Business Rules BR-01 through BR-44 on the client for realistic Phase 2 evaluation.
- */
 (function (global) {
     "use strict";
 
     const STORAGE_KEY = "pajuvia_phase2_db_v2";
     const SESSION_KEY = "pajuvia_phase2_current_user_v1";
-    const DEFAULT_USER_ID = ""; // BR-01: Must sign in before using system features
+    const DEFAULT_USER_ID = "";
 
     const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".docx", ".txt"];
     const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -32,7 +27,6 @@
         return (value || "").trim().replace(/\s+/g, " ").toLowerCase();
     }
 
-    // FR-68 / BR-10: Canonical DOI normalization
     function canonicalizeDoi(doi) {
         if (!doi) return "";
         return String(doi)
@@ -43,7 +37,6 @@
             .toLowerCase();
     }
 
-    // FR-68 / BR-11: Persian/Arabic character normalization & Levenshtein similarity
     function normalizeTitleForSim(text) {
         return String(text || "")
             .replace(/[\u064B-\u065F\u0670]/g, "")
@@ -74,14 +67,13 @@
         return 1 - dp[n] / Math.max(m, n);
     }
 
-    // FR-69 / BR-49: Allow only http/https URIs
     function validateExternalUrl(url) {
         if (!url || !String(url).trim()) return { ok: true, value: null };
         const raw = String(url).trim();
         try {
             const parsed = new URL(raw);
             if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-                return { ok: false, error: "آدرس لینک خارجی فقط باید با پروتکل معتبر http:// یا https:// باشد (BR-49)." };
+                return { ok: false, error: "آدرس لینک خارجی باید با پروتکل http:// یا https:// باشد." };
             }
             return { ok: true, value: raw };
         } catch (_) {
@@ -89,7 +81,6 @@
         }
     }
 
-    // BR-50: Formula-safe CSV export stringifier
     function buildSafeCsv(headers, rows) {
         const cleanCell = v => {
             let s = String(v ?? "");
@@ -209,7 +200,6 @@
         });
     }
 
-    // --- File validation (FR-40 / BR-33) ---
     function validateFile(fileName, fileSizeBytes) {
         const actor = getCurrentUser();
         const rejectFile = msg => {
@@ -235,7 +225,6 @@
         return { ok: true };
     }
 
-    // --- Auth & Account (FR-01 to FR-06 / BR-01 to BR-03) ---
     function registerUser({ fullName, email, affiliation }) {
         const cleanEmail = normalizeText(email);
         if (!fullName || !fullName.trim()) return { ok: false, error: "نام و نام خانوادگی الزامی است." };
@@ -245,7 +234,6 @@
         if (state.users.some(u => normalizeText(u.email) === cleanEmail)) {
             return { ok: false, error: "کاربری با این ایمیل قبلاً ثبت‌نام کرده است." };
         }
-        // BR-02: Regular users always register as Researcher
         const newUser = {
             id: uid("u"),
             fullName: fullName.trim(),
@@ -281,7 +269,6 @@
         return { ok: true, user };
     }
 
-    // --- Categories & Tags (FR-07, FR-52, BR-24, BR-39) ---
     function createCategory({ name, description, colorToken }) {
         const actor = getCurrentUser();
         if (!actor || actor.role !== "Admin") return { ok: false, error: "فقط مدیر سامانه مجاز به تعریف دسته‌بندی است." };
@@ -326,7 +313,7 @@
                     ok: false,
                     requiresTransfer: true,
                     connectedCount: connected.length,
-                    error: `این دسته‌بندی دارای ${connected.length} مقاله متصل است. برای حذف، ابتدا دسته‌بندی جایگزین را انتخاب کنید (BR-46 / FR-71).`
+                    error: `این دسته‌بندی دارای ${connected.length} مقاله متصل است. برای حذف، ابتدا دسته‌بندی جایگزین را انتخاب کنید.`
                 };
             }
             const targetCat = state.categories.find(c => c.id === targetCategoryId);
@@ -371,14 +358,13 @@
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
         const tag = state.tags.find(t => t.id === tagId);
         if (tag && tag.ownerUserId !== actor.id && actor.role !== "Admin") {
-            return { ok: false, error: "هر پژوهشگر فقط برچسب‌های متعلق به خود را مدیریت می‌کند (BR-39)." };
+            return { ok: false, error: "هر پژوهشگر فقط برچسب‌های متعلق به خود را مدیریت می‌کند." };
         }
         state.articleTags = state.articleTags.filter(at => !(at.articleId === articleId && at.tagId === tagId));
         saveState();
         return { ok: true };
     }
 
-    // --- Articles CRUD & DOI Uniqueness (FR-08 to FR-16, FR-68, FR-69, BR-07 to BR-15, BR-42, BR-49) ---
     function checkDuplicateArticle({ id, doi, title, year }) {
         const canonDoi = canonicalizeDoi(doi);
         if (canonDoi) {
@@ -391,11 +377,10 @@
             if (dup) {
                 return {
                     blocked: true,
-                    reason: `مقاله فعال با DOI کانونیک یکسان قبلاً ثبت شده است: «${dup.title}» (BR-10 / FR-14 / FR-68).`
+                    reason: `مقاله فعال با DOI یکسان قبلاً ثبت شده است: «${dup.title}».`
                 };
             }
         }
-        // BR-11 / FR-68: When no DOI, check normalized title similarity (>= 0.80) and year (±1)
         const cleanTitle = normalizeTitleForSim(title);
         const yr = Number(year);
         if (!canonDoi && cleanTitle && yr) {
@@ -408,7 +393,7 @@
             if (similar) {
                 return {
                     blocked: false,
-                    warning: `هشدار احتمال تشابه (BR-11 / FR-68): مقاله‌ای با عنوان مشابه و بازه سال (±۱) («${similar.title}» - ${similar.year}) در کتابخانه وجود دارد.`
+                    warning: `هشدار احتمال تشابه: مقاله‌ای با عنوان مشابه و بازه سال (±۱) («${similar.title}» - ${similar.year}) در کتابخانه وجود دارد.`
                 };
             }
         }
@@ -417,19 +402,17 @@
 
     function saveArticle(payload, forceWithoutDoiWarning = false) {
         const actor = getCurrentUser();
-        if (!actor) return { ok: false, error: "برای ثبت یا ویرایش مقاله باید وارد حساب کاربری شوید (BR-01)." };
+        if (!actor) return { ok: false, error: "برای ثبت یا ویرایش مقاله باید وارد حساب کاربری شوید." };
 
         const isEdit = Boolean(payload.id);
         let existing = null;
         if (isEdit) {
             existing = state.articles.find(a => a.id === payload.id);
             if (!existing) return { ok: false, error: "مقاله موردنظر یافت نشد." };
-            // BR-08: Only creator or Admin can edit
             if (existing.createdByUserId !== actor.id && actor.role !== "Admin") {
-                return { ok: false, error: "فقط ثبت‌کننده مقاله یا مدیر سامانه مجاز به ویرایش مشخصات اصلی مقاله است (BR-08)." };
+                return { ok: false, error: "فقط ثبت‌کننده مقاله یا مدیر سامانه مجاز به ویرایش مشخصات اصلی مقاله است." };
             }
         }
-        // BR-05 / FR-08: Admin has full operational authority alongside Researcher
 
         const title = (payload.title || "").trim();
         const authors = Array.isArray(payload.authors)
@@ -543,7 +526,6 @@
             logActivity(actor.id, "ArticleCreated", "Article", artId, `ثبت مقاله جدید ${artId}`);
         }
 
-        // Optional: upload a new file version during edit (to demonstrate BR-36/BR-37)
         if (isEdit && payload.fileMeta) {
             const existingFiles = state.articleFiles.filter(f => f.articleId === articleRecord.id);
             const nextVer = existingFiles.reduce((m, f) => Math.max(m, f.versionNumber), 0) + 1;
@@ -588,13 +570,12 @@
         const art = state.articles.find(a => a.id === articleId);
         if (!art) return { ok: false, error: "مقاله یافت نشد." };
         if (art.createdByUserId !== actor.id && actor.role !== "Admin") {
-            return { ok: false, error: "فقط ثبت‌کننده مقاله یا مدیر مجاز به حذف نرم است (BR-08)." };
+            return { ok: false, error: "فقط ثبت‌کننده مقاله یا مدیر مجاز به حذف است." };
         }
         const ts = nowIso();
         art.isDeleted = true;
         art.deletedAt = ts;
         art.updatedAt = ts;
-        // BR-14: Revoke active shares so restoring later does NOT auto-reactivate them
         state.articleShares.forEach(s => {
             if (s.articleId === articleId && s.status === "Active") {
                 s.status = "Revoked";
@@ -609,11 +590,10 @@
     function restoreArticle(articleId) {
         const actor = getCurrentUser();
         if (!actor || actor.role !== "Admin") {
-            return { ok: false, error: "فقط مدیر سامانه مجاز به بازیابی مقاله حذف‌شده است (BR-13)." };
+            return { ok: false, error: "فقط مدیر سامانه مجاز به بازیابی مقاله حذف‌شده است." };
         }
         const art = state.articles.find(a => a.id === articleId && a.isDeleted);
         if (!art) return { ok: false, error: "مقاله حذف‌شده یافت نشد." };
-        // BR-10 / BR-42: Ensure restoring does not violate active Canonical DOI uniqueness
         if (art.doi) {
             const canonTarget = canonicalizeDoi(art.doi);
             const activeConflict = state.articles.find(a =>
@@ -627,7 +607,7 @@
                 saveState();
                 return {
                     ok: false,
-                    error: `امکان بازیابی وجود ندارد: در حال حاضر مقاله فعال دیگری («${activeConflict.title}») با همین DOI ثبت شده است (BR-10 / BR-42).`
+                    error: `امکان بازیابی وجود ندارد: در حال حاضر مقاله فعال دیگری («${activeConflict.title}») با همین DOI ثبت شده است.`
                 };
             }
         }
@@ -635,14 +615,12 @@
         art.deletedAt = null;
         art.restoredAt = nowIso();
         art.updatedAt = nowIso();
-        // BR-14: Prior revoked shares remain revoked!
         logActivity(actor.id, "ArticleRestored", "Article", articleId, `بازیابی مقاله ${articleId} (اشتراک‌های قبلی غیرفعال باقی ماندند)`);
         addNotification(art.createdByUserId, "بازیابی مقاله", `مقاله «${art.title}» توسط مدیر سامانه بازیابی شد.`, `/Articles/Reader/${art.id}`);
         saveState();
         return { ok: true, article: art };
     }
 
-    // --- Reading List & Reading Status (FR-19 to FR-22, FR-54, BR-16 to BR-20, BR-51) ---
     function getUserReadingRecord(articleId, userId = getCurrentUserId()) {
         if (!userId) return null;
         return state.userArticles.find(ua => ua.userId === userId && ua.articleId === articleId) || null;
@@ -653,7 +631,7 @@
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
         const existing = getUserReadingRecord(articleId, actor.id);
         if (existing) {
-            return { ok: false, error: "این مقاله قبلاً در فهرست مطالعه شخصی شما ثبت شده است (BR-17)." };
+            return { ok: false, error: "این مقاله قبلاً در فهرست مطالعه شخصی شما ثبت شده است." };
         }
         const ts = nowIso();
         const rec = {
@@ -676,7 +654,7 @@
         const actor = getCurrentUser();
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
         const valid = ["Queued", "Reading", "Completed"];
-        if (!valid.includes(status)) return { ok: false, error: "وضعیت مطالعه نامعتبر است (BR-18)." };
+        if (!valid.includes(status)) return { ok: false, error: "وضعیت مطالعه نامعتبر است." };
         let rec = getUserReadingRecord(articleId, actor.id);
         const ts = nowIso();
         if (!rec) {
@@ -693,7 +671,6 @@
             };
             state.userArticles.push(rec);
         } else {
-            // BR-51: Only update statusChangedAt when status actually changes or not bookmarkOnly
             if (!bookmarkOnly && rec.readingStatus !== status) {
                 rec.statusChangedAt = ts;
             }
@@ -714,7 +691,6 @@
         return { ok: true };
     }
 
-    // --- Summaries, Notes & Attachments (FR-23 to FR-27, FR-40, FR-73, BR-05, BR-21, BR-47, BR-52) ---
     function saveSummary({ id, articleId, title, content, attachment, auditReason, expectedUpdatedAt }) {
         const actor = getCurrentUser();
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
@@ -735,11 +711,11 @@
                 return { ok: false, error: "شما مجوز ویرایش این خلاصه را ندارید." };
             }
             if (expectedUpdatedAt && rec.updatedAt && rec.updatedAt !== expectedUpdatedAt) {
-                return { ok: false, error: "تعارض هم‌زمانی (BR-47): این خلاصه پیش‌تر توسط کاربر دیگری تغییر یافته است. صفحه را بازخوانی کنید." };
+                return { ok: false, error: "این خلاصه هم‌زمان توسط کاربر دیگری ویرایش شده است. لطفاً صفحه را تازه کنید." };
             }
             const isAdminOversight = actor.role === "Admin" && rec.authorUserId !== actor.id;
             if (isAdminOversight && (!auditReason || !auditReason.trim())) {
-                return { ok: false, error: "برای ویرایش نظارتی محتوای خصوصی دیگران وارد کردن دلیل ممیزی الزامی است (BR-05 / BR-52)." };
+                return { ok: false, error: "برای ویرایش نظارتی محتوای خصوصی دیگران وارد کردن دلیل ممیزی الزامی است." };
             }
             rec.title = title.trim();
             rec.content = content.trim();
@@ -754,7 +730,7 @@
                 authorUserId: actor.id,
                 title: title.trim(),
                 content: content.trim(),
-                isPrivate: true, // BR-21
+                isPrivate: true,
                 createdAt: ts,
                 updatedAt: ts
             };
@@ -780,12 +756,12 @@
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
         const rec = state.summaries.find(s => s.id === summaryId);
         if (!rec || (rec.authorUserId !== actor.id && actor.role !== "Admin")) {
-            return { ok: false, error: "فقط مالک خلاصه یا مدیر ناظر مجاز به حذف آن است (BR-29 / BR-05)." };
+            return { ok: false, error: "فقط مالک خلاصه یا مدیر ناظر مجاز به حذف آن است." };
         }
         const isAdminOversight = actor.role === "Admin" && rec.authorUserId !== actor.id;
         if (isAdminOversight) {
             if (!auditReason || !auditReason.trim()) {
-                return { ok: false, error: "برای حذف نظارتی خلاصه کاربر دیگر وارد کردن دلیل ممیزی الزامی است (BR-52)." };
+                return { ok: false, error: "برای حذف نظارتی خلاصه کاربر دیگر وارد کردن دلیل ممیزی الزامی است." };
             }
             logActivity(actor.id, "AdminContentOversight", "Summary", rec.id, `حذف نظارتی خلاصه ${rec.id} متعلق به ${rec.authorUserId}`, auditReason.trim());
         }
@@ -811,11 +787,11 @@
                 return { ok: false, error: "شما مجوز ویرایش این یادداشت را ندارید." };
             }
             if (expectedUpdatedAt && rec.updatedAt && rec.updatedAt !== expectedUpdatedAt) {
-                return { ok: false, error: "تعارض هم‌زمانی (BR-47): این یادداشت پیش‌تر تغییر یافته است." };
+                return { ok: false, error: "این یادداشت هم‌زمان توسط کاربر دیگری ویرایش شده است. لطفاً صفحه را تازه کنید." };
             }
             const isAdminOversight = actor.role === "Admin" && rec.authorUserId !== actor.id;
             if (isAdminOversight && (!auditReason || !auditReason.trim())) {
-                return { ok: false, error: "برای ویرایش نظارتی یادداشت کاربر دیگر وارد کردن دلیل ممیزی الزامی است (BR-52)." };
+                return { ok: false, error: "برای ویرایش نظارتی یادداشت کاربر دیگر وارد کردن دلیل ممیزی الزامی است." };
             }
             rec.title = title.trim();
             rec.content = content.trim();
@@ -834,7 +810,7 @@
                 content: content.trim(),
                 pageNumber: Number(pageNumber) || 1,
                 sectionLabel: (sectionLabel || "بخش عمومی").trim(),
-                isPrivate: true, // BR-21
+                isPrivate: true,
                 createdAt: ts,
                 updatedAt: ts
             };
@@ -854,7 +830,7 @@
         const isAdminOversight = actor.role === "Admin" && rec.authorUserId !== actor.id;
         if (isAdminOversight) {
             if (!auditReason || !auditReason.trim()) {
-                return { ok: false, error: "برای حذف نظارتی یادداشت کاربر دیگر دلیل ممیزی الزامی است (BR-52)." };
+                return { ok: false, error: "برای حذف نظارتی یادداشت کاربر دیگر دلیل ممیزی الزامی است." };
             }
             logActivity(actor.id, "AdminContentOversight", "Note", rec.id, `حذف نظارتی یادداشت ${rec.id} متعلق به ${rec.authorUserId}`, auditReason.trim());
         }
@@ -864,7 +840,6 @@
         return { ok: true };
     }
 
-    // --- Text Annotations (FR-56 to FR-60, FR-72 / BR-35 to BR-37) ---
     function addTextAnnotation(payload) {
         const actor = getCurrentUser();
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
@@ -878,7 +853,7 @@
             articleFileId: payload.articleFileId,
             fileVersionNumber: payload.fileVersionNumber,
             authorUserId: actor.id,
-            type: payload.type, // Highlight | Underline | TextNote
+            type: payload.type,
             pageNumber: Number(payload.pageNumber) || 1,
             sectionId: payload.sectionId,
             paragraphId: payload.paragraphId,
@@ -887,7 +862,7 @@
             selectedText: payload.selectedText,
             noteText: payload.type === "TextNote" ? (payload.noteText || "").trim() : null,
             color: payload.color || "gold",
-            isPrivate: true, // BR-35
+            isPrivate: true,
             isLocationUnresolved: false,
             createdAt: ts,
             updatedAt: ts
@@ -906,7 +881,7 @@
         }
         if (actor.role === "Admin" && ann.authorUserId !== actor.id) {
             if (!auditReason || !auditReason.trim()) {
-                return { ok: false, error: "برای ویرایش نظارتی حاشیه‌نویسی کاربر دیگر دلیل ممیزی الزامی است (BR-52)." };
+                return { ok: false, error: "برای ویرایش نظارتی حاشیه‌نویسی کاربر دیگر دلیل ممیزی الزامی است." };
             }
             logActivity(actor.id, "AdminContentOversight", "TextAnnotation", ann.id, `ویرایش نظارتی حاشیه‌نویسی ${ann.id}`, auditReason.trim());
         }
@@ -925,7 +900,7 @@
         }
         if (actor.role === "Admin" && ann.authorUserId !== actor.id) {
             if (!auditReason || !auditReason.trim()) {
-                return { ok: false, error: "برای حذف نظارتی حاشیه‌نویسی کاربر دیگر دلیل ممیزی الزامی است (BR-52)." };
+                return { ok: false, error: "برای حذف نظارتی حاشیه‌نویسی کاربر دیگر دلیل ممیزی الزامی است." };
             }
             logActivity(actor.id, "AdminContentOversight", "TextAnnotation", ann.id, `حذف نظارتی حاشیه‌نویسی ${ann.id}`, auditReason.trim());
         }
@@ -935,10 +910,9 @@
         return { ok: true };
     }
 
-    // --- Sharing & Permissions (FR-28 to FR-35, FR-76 / BR-22 to BR-32, BR-38, BR-05) ---
     function canUserEditContent(userId, articleId, contentType, contentId, authorUserId) {
         const actor = state.users.find(u => u.id === userId);
-        if (actor && actor.role === "Admin") return true; // BR-05 / FR-73: Full Admin Oversight
+        if (actor && actor.role === "Admin") return true;
         if (userId === authorUserId) return true;
         const share = state.articleShares.find(s =>
             s.articleId === articleId &&
@@ -960,13 +934,11 @@
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
         const art = state.articles.find(a => a.id === articleId && !a.isDeleted);
         if (!art) return { ok: false, error: "مقاله فعال یافت نشد." };
-        // BR-25: Cannot share with self
         if (recipientUserId === actor.id) {
-            return { ok: false, error: "اشتراک‌گذاری با حساب کاربری خودتان مجاز نیست (BR-25)." };
+            return { ok: false, error: "امکان اشتراک‌گذاری با حساب خودتان وجود ندارد." };
         }
         const recUser = state.users.find(u => u.id === recipientUserId && u.isActive);
         if (!recUser) return { ok: false, error: "کاربر گیرنده معتبر نیست." };
-        // BR-26: Fixed 3-tuple uniqueness per (ArticleId, OwnerUserId, RecipientUserId) Active
         const activeDup = state.articleShares.find(s =>
             s.articleId === articleId &&
             s.ownerUserId === actor.id &&
@@ -974,7 +946,7 @@
             s.status === "Active"
         );
         if (activeDup) {
-            return { ok: false, error: "شما پیش‌تر برای این مقاله و این گیرنده یک اشتراک فعال ثبت کرده‌اید (BR-26)." };
+            return { ok: false, error: "شما پیش‌تر برای این مقاله و این گیرنده یک اشتراک فعال ثبت کرده‌اید." };
         }
 
         const share = {
@@ -999,7 +971,7 @@
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
         const share = state.articleShares.find(s => s.id === shareId);
         if (!share || (share.ownerUserId !== actor.id && actor.role !== "Admin")) {
-            return { ok: false, error: "فقط مالک اشتراک یا مدیر ناظر می‌تواند مجوز محتوای خصوصی را تعیین کند (BR-23 / BR-38)." };
+            return { ok: false, error: "فقط مالک اشتراک یا مدیر ناظر می‌تواند مجوز محتوای خصوصی را تعیین کند." };
         }
         if (actor.role === "Admin" && share.ownerUserId !== actor.id) {
             logActivity(actor.id, "AdminContentOversight", "SharedContentPermission", shareId, `تغییر نظارتی مجوز قلم ${contentType}:${contentId} در اشتراک ${shareId}`, "مدیریت نظارتی اشتراک");
@@ -1032,12 +1004,11 @@
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
         const share = state.articleShares.find(s => s.id === shareId);
         if (!share || (share.ownerUserId !== actor.id && actor.role !== "Admin")) {
-            return { ok: false, error: "فقط صاحب اشتراک یا مدیر ناظر می‌تواند آن را لغو کند (BR-30)." };
+            return { ok: false, error: "فقط صاحب اشتراک یا مدیر ناظر می‌تواند آن را لغو کند." };
         }
         const art = state.articles.find(a => a.id === share.articleId);
         share.status = "Revoked";
         share.revokedAt = nowIso();
-        // BR-31: Existing comments remain untouched!
         if (actor.role === "Admin" && share.ownerUserId !== actor.id) {
             logActivity(actor.id, "AdminContentOversight", "ArticleShare", share.id, `لغو نظارتی اشتراک مقاله ${share.articleId}`, auditReason || "لغو نظارتی توسط مدیر سامانه");
         } else {
@@ -1056,7 +1027,6 @@
         const art = state.articles.find(a => a.id === articleId && !a.isDeleted);
         if (!art) return { ok: false, error: "مقاله فعال نیست." };
 
-        // Check permission: owner, Admin, or active share with ViewAndComment or CollaborateAndEdit
         const isOwner = art.createdByUserId === actor.id;
         const isAdmin = actor.role === "Admin";
         const activeShare = state.articleShares.find(s =>
@@ -1066,7 +1036,7 @@
         );
         const canComment = isOwner || isAdmin || (activeShare && (activeShare.permissionLevel === "ViewAndComment" || activeShare.permissionLevel === "CollaborateAndEdit"));
         if (!canComment) {
-            return { ok: false, error: "مجوز ثبت نظر برای این مقاله در سطح دسترسی شما تعریف نشده است (BR-27)." };
+            return { ok: false, error: "مجوز ثبت نظر برای این مقاله در سطح دسترسی شما تعریف نشده است." };
         }
 
         const cleanTargetType = ["Article", "Section", "Summary", "Note"].includes(targetType) ? targetType : "Article";
@@ -1084,7 +1054,7 @@
                 p.isAllowed
             ));
             if (!allowedPrivate) {
-                return { ok: false, error: "شما مجوز دسترسی به این محتوای خصوصی برای ثبت نظر را ندارید (BR-28)." };
+                return { ok: false, error: "شما مجوز دسترسی به این محتوای خصوصی برای ثبت نظر را ندارید." };
             }
             if (isAdmin && item.authorUserId !== actor.id) {
                 logActivity(actor.id, "AdminContentOversight", cleanTargetType, item.id, `ثبت نظر نظارتی مدیر روی ${cleanTargetType} متعلق به ${item.authorUserId}`, "بازبینی و ثبت نظر نظارتی مدیر");
@@ -1118,13 +1088,12 @@
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
         const com = state.comments.find(c => c.id === commentId);
         if (!com) return { ok: false, error: "نظر یافت نشد." };
-        // BR-31: Article owner cannot censor/delete critique comments written by others; only author or Admin (with audit reason) can!
         if (com.authorUserId !== actor.id && actor.role !== "Admin") {
-            return { ok: false, error: "مجوز حذف نظر سایر کاربران را ندارید (BR-31: جلوگیری از حذف نقد علمی)." };
+            return { ok: false, error: "شما مجاز به حذف دیدگاه سایر کاربران نیستید." };
         }
         if (actor.role === "Admin" && com.authorUserId !== actor.id) {
             if (!auditReason || !auditReason.trim()) {
-                return { ok: false, error: "برای حذف نظارتی نظر کاربر دیگر ثبت دلیل ممیزی الزامی است (BR-05 / BR-52)." };
+                return { ok: false, error: "برای حذف نظارتی نظر کاربر دیگر ثبت دلیل ممیزی الزامی است." };
             }
             logActivity(actor.id, "AdminContentOversight", "Comment", com.id, `حذف نظارتی نظر ${com.id} متعلق به ${com.authorUserId}`, auditReason.trim());
         }
@@ -1133,14 +1102,13 @@
         return { ok: true };
     }
 
-    // --- Admin Direct Audited Content Oversight (FR-73 / BR-05 / BR-52) ---
     function adminInspectContent({ itemType, itemId, action = "view", auditReason, updatedTitle, updatedContent }) {
         const actor = getCurrentUser();
         if (!actor || actor.role !== "Admin") {
-            return { ok: false, error: "این ابزار نظارتی فقط برای مدیر سامانه مجاز است (BR-03)." };
+            return { ok: false, error: "این بخش فقط برای مدیر سامانه مجاز است." };
         }
         if (!auditReason || !auditReason.trim()) {
-            return { ok: false, error: "ثبت دلیل ممیزی برای بازبینی یا تعدیل محتوای خصوصی کاربران الزامی است (BR-05 / BR-52)." };
+            return { ok: false, error: "ثبت دلیل ممیزی برای بازبینی یا تغییر محتوای خصوصی کاربران الزامی است." };
         }
         const reason = auditReason.trim();
         let target = null;
@@ -1180,7 +1148,6 @@
         return { ok: false, error: "عملیات نامعتبر است." };
     }
 
-    // --- Evaluations, Evidence & Comparisons (FR-36 to FR-39) ---
     function saveEvaluation(payload) {
         const actor = getCurrentUser();
         if (!actor) return { ok: false, error: "ابتدا وارد شوید." };
@@ -1306,17 +1273,16 @@
         return { ok: true, project };
     }
 
-    // --- Admin Controls, Oversight & 6 Reports (FR-06, FR-42..45, FR-50, FR-71, FR-73..75, BR-05, BR-34, BR-43, BR-45, BR-52) ---
     function toggleUserStatus(userId) {
         const actor = getCurrentUser();
-        if (!actor || actor.role !== "Admin") return { ok: false, error: "فقط مدیر سامانه مجاز است (BR-03)." };
-        if (userId === actor.id) return { ok: false, error: "نمی‌توانید حساب فعال فعلی خود را غیرفعال کنید (BR-45)." };
+        if (!actor || actor.role !== "Admin") return { ok: false, error: "فقط مدیر سامانه مجاز است." };
+        if (userId === actor.id) return { ok: false, error: "نمی‌توانید حساب فعال فعلی خود را غیرفعال کنید." };
         const user = state.users.find(u => u.id === userId);
         if (!user) return { ok: false, error: "کاربر یافت نشد." };
         if (user.isActive && user.role === "Admin") {
             const activeAdmins = state.users.filter(u => u.role === "Admin" && u.isActive);
             if (activeAdmins.length <= 1) {
-                return { ok: false, error: "امکان غیرفعال‌سازی آخرین مدیر فعال سامانه وجود ندارد (BR-45 / FR-71)." };
+                return { ok: false, error: "امکان غیرفعال‌سازی آخرین مدیر فعال سامانه وجود ندارد." };
             }
         }
         user.isActive = !user.isActive;
@@ -1334,7 +1300,7 @@
         if (user.role === "Admin" && newRole !== "Admin") {
             const activeAdmins = state.users.filter(u => u.role === "Admin" && u.isActive);
             if (activeAdmins.length <= 1) {
-                return { ok: false, error: "تغییر نقش آخرین مدیر فعال سامانه مسدود است (BR-45 / FR-71)." };
+                return { ok: false, error: "تغییر نقش آخرین مدیر فعال سامانه مسدود است." };
             }
         }
         user.role = newRole;
@@ -1346,7 +1312,7 @@
     function getAdminReports({ categoryId = "all", fromDate = "", toDate = "", auditActionType = "all" } = {}) {
         const actor = getCurrentUser();
         if (!actor || actor.role !== "Admin") {
-            return { ok: false, error: "گزارش‌های مدیریتی فقط برای حساب دارای نقش مدیر مجاز است (BR-03)." };
+            return { ok: false, error: "گزارش‌های مدیریتی فقط برای حساب دارای نقش مدیر مجاز است." };
         }
 
         const inDateRange = iso => {
@@ -1357,7 +1323,6 @@
             return true;
         };
 
-        // Report 1: User Activity — strictly COUNTS per user (CTE style, no Cartesian product, no private text BR-34)
         const userActivity = state.users.map(u => {
             const createdCount = state.articles.filter(a => a.createdByUserId === u.id && !a.isDeleted).length;
             const completedCount = state.userArticles.filter(ua => ua.userId === u.id && ua.readingStatus === "Completed").length;
@@ -1376,7 +1341,6 @@
             };
         });
 
-        // Report 2: Reading Status Distribution filtered by Category and StatusChangedAt (BR-51)
         const allowedArticleIds = new Set(
             state.articles
                 .filter(a => !a.isDeleted && (categoryId === "all" || a.categoryId === categoryId))
@@ -1398,7 +1362,6 @@
             { status: "Completed", label: "تمام‌شده", count: counts.Completed, percent: rawTotal ? Math.round((counts.Completed / denom) * 100) : 0 }
         ];
 
-        // Report 3: Article Shares Status + attached items count + revocation rate
         const sharesReport = state.articleShares.map(s => {
             const art = state.articles.find(a => a.id === s.articleId);
             const owner = state.users.find(u => u.id === s.ownerUserId);
@@ -1421,7 +1384,6 @@
             ? Math.round((revokedSharesCount / state.articleShares.length) * 100)
             : 0;
 
-        // Report 4: Comments & Structured Feedback Activity
         const activeArts = state.articles.filter(a => !a.isDeleted);
         const articlesWithComments = activeArts.map(art => {
             const artComments = state.comments.filter(c => c.articleId === art.id);
@@ -1443,7 +1405,6 @@
             ? Math.round((articlesWithComments.length / activeArts.length) * 100)
             : 0;
 
-        // Report 5 (FR-74): Admin Audit, Soft-Delete & Restore Log
         const auditLogs = state.activityLogs
             .filter(l => (auditActionType === "all" || l.actionType === auditActionType) && inDateRange(l.createdAt))
             .map(l => {
@@ -1456,7 +1417,6 @@
         const pendingSoftDeleted = state.articles.filter(a => a.isDeleted).length;
         const adminOversightCount = state.activityLogs.filter(l => l.actionType === "AdminContentOversight").length;
 
-        // Report 6 (FR-75): File Health & External API Status
         const totalArticleFiles = state.articleFiles.length;
         const totalAttachments = state.summaryAttachments.length;
         const totalBytes = state.articleFiles.reduce((s, f) => s + (Number(f.fileSizeBytes) || 0), 0)

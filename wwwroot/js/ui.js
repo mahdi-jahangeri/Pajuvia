@@ -1,6 +1,3 @@
-/**
- * Pajuvia UI Helpers: Smart Header, Responsive Drawer, Toasts, Masked Reveal Observer, and Formatting
- */
 (function (global) {
     "use strict";
 
@@ -26,7 +23,7 @@
     }
 
     function formatFaDate(iso) {
-        if (!iso) return "—";
+        if (!iso) return "-";
         try {
             return new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(new Date(iso));
         } catch (_) {
@@ -228,7 +225,7 @@
                 el.addEventListener("click", async () => {
                     await PajuviaStore.resetDemoData();
                     populateHeaderControls();
-                    showToast("داده‌های نمونه JSON بازنشانی شدند؛ لطفاً وارد حساب کاربری شوید.", "success");
+                    showToast("داده‌های اولیه بازنشانی شدند؛ لطفاً وارد حساب کاربری شوید.", "success");
                     if (!location.pathname.toLowerCase().startsWith("/account")) {
                         setTimeout(() => location.replace("/Account/Auth"), 400);
                     } else {

@@ -27,7 +27,6 @@
             return;
         }
 
-        // Outgoing shares
         const outgoing = db.articleShares.filter(s => s.ownerUserId === user.id);
         outEl.innerHTML = outgoing.length === 0
             ? `<div class="bg-white rounded-3xl border border-ink/10 p-6 text-center text-xs text-ink/60">اشتراکی ارسال نکرده‌اید.</div>`
@@ -37,7 +36,6 @@
                 const permLabel = PajuviaUI.PERMISSION_LABELS[s.permissionLevel] || s.permissionLevel;
                 const isActive = s.status === "Active";
 
-                // Owner's private items on this article for opt-in permission matrix (FR-30, BR-23, BR-38)
                 const mySums = db.summaries.filter(x => x.articleId === s.articleId && x.authorUserId === user.id);
                 const myNotes = db.notes.filter(x => x.articleId === s.articleId && x.authorUserId === user.id);
                 const myAnns = db.textAnnotations.filter(x => x.articleId === s.articleId && x.authorUserId === user.id);
@@ -61,7 +59,7 @@
 
                         ${isActive ? `
                             <div class="rounded-2xl bg-paper/70 border border-ink/10 p-3 space-y-2 text-xs">
-                                <p class="font-semibold text-ink/80">انتخاب صریح محتوای خصوصی مجاز برای این گیرنده (FR-30):</p>
+                                <p class="font-semibold text-ink/80">انتخاب محتوای خصوصی مجاز برای این گیرنده:</p>
                                 ${[...mySums.map(x => ({ type: "Summary", id: x.id, label: `خلاصه: ${x.title}` })),
                                    ...myNotes.map(x => ({ type: "Note", id: x.id, label: `یادداشت: ${x.title}` })),
                                    ...myAnns.map(x => ({ type: "TextAnnotation", id: x.id, label: `حاشیه‌نویسی (ص ${x.pageNumber}): ${x.selectedText.slice(0, 35)}...` }))
@@ -74,15 +72,14 @@
                             </div>
                             <div class="flex justify-end">
                                 <button type="button" data-revoke-share="${s.id}" class="px-3.5 py-1.5 rounded-full bg-terracotta/15 border border-terracotta/40 text-red-900 text-xs hover:bg-terracotta hover:text-white transition-colors cursor-pointer">
-                                    لغو اشتراک (BR-30)
+                                    لغو اشتراک
                                 </button>
                             </div>
-                        ` : `<p class="text-[11px] text-ink/55">این اشتراک در تاریخ ${PajuviaUI.formatFaDate(s.revokedAt)} لغو شده است (امکان ایجاد اشتراک جدید وجود دارد — BR-32).</p>`}
+                        ` : `<p class="text-[11px] text-ink/55">این اشتراک در تاریخ ${PajuviaUI.formatFaDate(s.revokedAt)} لغو شده است.</p>`}
                     </article>
                 `;
             }).join("");
 
-        // Incoming shares
         const incoming = db.articleShares.filter(s => s.recipientUserId === user.id && s.status === "Active");
         inEl.innerHTML = incoming.length === 0
             ? `<p class="text-xs text-ink/60 py-4 text-center">مقاله فعالی با شما به اشتراک گذاشته نشده است.</p>`
@@ -96,15 +93,15 @@
                 const allowedHtml = allowedPerms.map(p => {
                     if (p.contentType === "Summary") {
                         const sum = db.summaries.find(x => x.id === p.contentId);
-                        return sum ? `<div class="rounded-xl bg-white p-2.5 border border-ink/10"><strong>خلاصه مجاز:</strong> ${PajuviaUI.escapeHtml(sum.title)} — <span class="text-ink/75">${PajuviaUI.escapeHtml(sum.content)}</span></div>` : "";
+                        return sum ? `<div class="rounded-xl bg-white p-2.5 border border-ink/10"><strong>خلاصه مجاز:</strong> ${PajuviaUI.escapeHtml(sum.title)}: <span class="text-ink/75">${PajuviaUI.escapeHtml(sum.content)}</span></div>` : "";
                     }
                     if (p.contentType === "Note") {
                         const note = db.notes.find(x => x.id === p.contentId);
-                        return note ? `<div class="rounded-xl bg-white p-2.5 border border-ink/10"><strong>یادداشت مجاز:</strong> ${PajuviaUI.escapeHtml(note.title)} — <span class="text-ink/75">${PajuviaUI.escapeHtml(note.content)}</span></div>` : "";
+                        return note ? `<div class="rounded-xl bg-white p-2.5 border border-ink/10"><strong>یادداشت مجاز:</strong> ${PajuviaUI.escapeHtml(note.title)}: <span class="text-ink/75">${PajuviaUI.escapeHtml(note.content)}</span></div>` : "";
                     }
                     if (p.contentType === "TextAnnotation") {
                         const ann = db.textAnnotations.find(x => x.id === p.contentId);
-                        return ann ? `<div class="rounded-xl bg-white p-2.5 border border-ink/10"><strong>حاشیه‌نویسی مجاز (ص ${ann.pageNumber}):</strong> «${PajuviaUI.escapeHtml(ann.selectedText)}» ${ann.noteText ? `— ${PajuviaUI.escapeHtml(ann.noteText)}` : ""}</div>` : "";
+                        return ann ? `<div class="rounded-xl bg-white p-2.5 border border-ink/10"><strong>حاشیه‌نویسی مجاز (ص ${ann.pageNumber}):</strong> «${PajuviaUI.escapeHtml(ann.selectedText)}» ${ann.noteText ? `(${PajuviaUI.escapeHtml(ann.noteText)})` : ""}</div>` : "";
                     }
                     return "";
                 }).join("");
@@ -117,7 +114,7 @@
                         </div>
                         <h3 class="text-sm font-bold text-ink">${PajuviaUI.escapeHtml(art.title)}</h3>
                         <div class="space-y-1.5">
-                            ${allowedHtml || `<p class="text-[11px] text-ink/55">فقط اصل مقاله در دسترس است؛ محتوای خصوصی برای این اشتراک مجاز نشده است (BR-22).</p>`}
+                            ${allowedHtml || `<p class="text-[11px] text-ink/55">فقط اصل مقاله در دسترس است و محتوای خصوصی به اشتراک گذاشته نشده است.</p>`}
                         </div>
                         <div class="pt-1 flex justify-end">
                             <a href="/Articles/Reader/${art.id}" class="underline font-medium text-ink">باز کردن مقاله</a>
@@ -126,7 +123,6 @@
                 `;
             }).join("");
 
-        // Comments visible to current user (owner, Admin, or recipient with access — BR-48 private isolation)
         const visibleComments = db.comments.filter(c => {
             const art = db.articles.find(a => a.id === c.articleId && !a.isDeleted);
             if (!art) return false;
@@ -169,7 +165,7 @@
                 const ownerId = btn.getAttribute("data-owner-id");
                 let reason = null;
                 if (user.role === "Admin" && ownerId !== user.id) {
-                    reason = prompt("ثبت دلیل ممیزی برای حذف نظارتی این نظر (BR-05 / BR-52):");
+                    reason = prompt("دلیل حذف نظارتی این دیدگاه را وارد کنید:");
                     if (!reason || !reason.trim()) return;
                 }
                 const res = PajuviaStore.deleteComment(btn.getAttribute("data-del-comment"), reason);
@@ -211,7 +207,6 @@
         document.getElementById("com-target-type").onchange = populateCommentTargetItems;
         populateCommentTargetItems();
 
-        // Bind permission toggles & revoke buttons
         outEl.querySelectorAll("[data-perm-share]").forEach(chk => {
             chk.addEventListener("change", () => {
                 const res = PajuviaStore.toggleSharedContentPermission(
@@ -233,7 +228,7 @@
             btn.addEventListener("click", () => {
                 const res = PajuviaStore.revokeShare(btn.getAttribute("data-revoke-share"));
                 if (!res.ok) return PajuviaUI.showToast(res.error, "error");
-                PajuviaUI.showToast("اشتراک لغو شد؛ نظرات ثبت‌شده قبلی محفوظ ماندند (BR-31).", "warning");
+                PajuviaUI.showToast("اشتراک لغو شد.", "warning");
                 render(PajuviaStore.getState());
             });
         });

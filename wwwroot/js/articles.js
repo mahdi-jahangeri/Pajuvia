@@ -27,7 +27,6 @@
         const statusFilter = document.getElementById("lib-status-filter").value;
         const tagId = document.getElementById("lib-tag-filter").value;
 
-        // BR-12: Exclude soft-deleted articles
         return db.articles.filter(art => {
             if (art.isDeleted) return false;
 
@@ -81,7 +80,6 @@
         const extUrlCheck = art.externalUrl ? PajuviaStore.validateExternalUrl(art.externalUrl) : { ok: false };
         const safeExtUrl = extUrlCheck.ok && extUrlCheck.value ? extUrlCheck.value : null;
 
-        // BR-39: Only researcher's own tags
         const myTagLinks = user
             ? db.articleTags.filter(at => at.articleId === art.id && at.assignedByUserId === user.id)
             : [];
@@ -117,10 +115,9 @@
                     ${PajuviaUI.escapeHtml(art.abstract)}
                 </p>
 
-                <!-- Tags (FR-52 / BR-39) -->
                 <div class="space-y-2 pt-1">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-ink/75">برچسب‌های شخصی شما (BR-24 / BR-39)</span>
+                        <span class="text-xs font-semibold text-ink/75">برچسب‌های شخصی شما</span>
                         <span class="text-[11px] text-ink/55">ثبت‌کننده: ${PajuviaUI.escapeHtml(creator ? creator.fullName : "نامشخص")}</span>
                     </div>
                     <div class="flex flex-wrap gap-1.5">${myTagsHtml || `<span class="text-xs text-ink/50">برچسبی ثبت نشده است</span>`}</div>

@@ -2,7 +2,6 @@
     ViewData["Title"] = "صفحه اصلی و داشبورد پژوهشگر";
 }
 
-<!-- Hero & Dashboard Overview -->
 <section class="pastel-hero-bg border-b border-ink/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -32,7 +31,6 @@
                 </div>
             </div>
 
-            <!-- Live Researcher / Admin Status Card -->
             <div class="lg:col-span-5">
                 <div class="paper-card paper-dots rounded-3xl p-6 space-y-4">
                     <div class="flex items-center justify-between border-b border-ink/10 pb-3">
@@ -40,7 +38,7 @@
                             <p class="text-[11px] uppercase tracking-wider text-ink/55">نشست فعال در سامانه</p>
                             <h2 id="home-user-name" class="text-lg font-bold text-ink mt-0.5">در حال بارگذاری...</h2>
                         </div>
-                        <span id="home-user-role-pill" class="px-3 py-1 rounded-full text-xs font-medium bg-sage text-ink">—</span>
+                        <span id="home-user-role-pill" class="px-3 py-1 rounded-full text-xs font-medium bg-sage text-ink">-</span>
                     </div>
 
                     <div class="grid grid-cols-3 gap-2.5 text-center" id="home-kpi-grid">
@@ -74,10 +72,8 @@
     </div>
 </section>
 
-<!-- Notifications & Quick Reading Continuation -->
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Recent Articles & Reading Progress -->
         <div class="lg:col-span-7 bg-white rounded-3xl border border-ink/10 p-6 shadow-xs space-y-4">
             <div class="flex items-center justify-between">
                 <div>
@@ -86,28 +82,22 @@
                 </div>
                 <a asp-controller="ReadingList" asp-action="Index" class="text-xs font-medium text-ink/75 hover:text-ink underline">مشاهده فهرست کامل</a>
             </div>
-            <div id="home-reading-list" class="divide-y divide-ink/10">
-                <!-- Populated by home.js -->
-            </div>
+            <div id="home-reading-list" class="divide-y divide-ink/10"></div>
         </div>
 
-        <!-- Internal Notifications (FR-55) -->
         <div class="lg:col-span-5 bg-paper rounded-3xl border border-ink/10 p-6 space-y-4">
             <div class="flex items-center justify-between">
                 <div>
-                    <span class="text-[11px] uppercase tracking-wider text-ink/55">FR-55</span>
+                    <span class="text-[11px] uppercase tracking-wider text-ink/55">اطلاع‌رسانی</span>
                     <h2 class="text-xl font-bold text-ink">اعلان‌های داخلی</h2>
                 </div>
                 <span id="home-notif-count" class="text-xs px-2.5 py-0.5 rounded-full bg-gold text-ink font-medium">0 خوانده‌نشده</span>
             </div>
-            <div id="home-notifications" class="space-y-2.5 max-h-80 overflow-y-auto thin-scroll">
-                <!-- Populated by home.js -->
-            </div>
+            <div id="home-notifications" class="space-y-2.5 max-h-80 overflow-y-auto thin-scroll"></div>
         </div>
     </div>
 </section>
 
-<!-- Research Workflow Ribbon (Chevron-Inspired Process Steps) -->
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12 reveal-block">
     <div class="rounded-t-[2rem] rounded-b-3xl bg-sage/55 border border-ink/10 p-6 sm:p-8 space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -115,7 +105,7 @@
                 <span class="text-xs font-latin-serif italic text-ink/70">Research Workflow</span>
                 <h2 class="text-xl sm:text-2xl font-bold text-plum">چرخه مطالعه و تحلیل علمی در پژوویا</h2>
             </div>
-            <span class="text-xs text-ink/70">منطبق با محدوده و سناریوهای تاییدشده در فاز اول</span>
+            <span class="text-xs text-ink/70">از ثبت منبع تا ارزیابی و مقایسه</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">

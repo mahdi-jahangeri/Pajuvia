@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "source": "Crossref REST API (Mock Snapshot for Phase 2)",
+  "source": "Crossref Bibliographic Registry",
   "records": [
     {
       "doi": "10.1145/3544548.3581225",
@@ -22,11 +22,11 @@
     },
     {
       "doi": "10.1016/j.jss.2025.112004",
-      "title": "Schema-First Mock Prototyping for Multi-Phase Academic Software Development",
+      "title": "Schema-Driven Web Data Modeling for Academic Literature Systems",
       "authors": ["K. Rostami", "F. Becker"],
       "year": 2025,
       "journal": "Journal of Systems and Software",
-      "abstract": "الگوی قفل‌کردن ساختار داده‌های JSON در فاز طراحی رابط کاربری به منظور کاهش خطاهای یکپارچه‌سازی در فازهای پیاده‌سازی بک‌اند.",
+      "abstract": "الگوی طراحی ساختار داده‌های استاندارد JSON در سامانه‌های پژوهشی به منظور بهبود اعتبارسنجی و یکپارچگی میان لایه نمایش و سرور.",
       "suggestedCategoryId": "cat-1"
     },
     {
@@ -35,7 +35,7 @@
       "authors": ["S. Ahmadi", "M. Jahangiri", "R. Kiani"],
       "year": 2025,
       "journal": "ACM Transactions on Computer-Human Interaction (TOCHI)",
-      "abstract": "رکورد تکراری جهت آزمون قانون یکتایی DOI فعال (FR-14 و BR-10).",
+      "abstract": "پژوهشی در طراحی ابزارهای حاشیه‌نویسی متصل به متن و بهبود سنتز شواهد علمی در محیط‌های مطالعه وب.",
       "suggestedCategoryId": "cat-2"
     }
   ]

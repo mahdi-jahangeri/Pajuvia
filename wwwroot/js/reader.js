@@ -60,7 +60,6 @@
     function renderParagraphWithAnnotations(rawText, anns) {
         if (!anns.length) return PajuviaUI.escapeHtml(rawText);
 
-        // Sort by startOffset and clip overlapping ranges cleanly
         const sorted = [...anns].sort((a, b) => a.startOffset - b.startOffset);
         let cursor = 0;
         let html = "";
@@ -104,7 +103,7 @@
         currentArticleId = art.id;
 
         if (art.isDeleted) {
-            document.getElementById("reader-paper-surface").innerHTML = `<div class="rounded-2xl bg-terracotta/15 border border-terracotta/40 p-6 text-center text-sm text-red-900">این مقاله حذف نرم شده است (BR-12) و تا زمان بازیابی توسط مدیر سامانه قابل مطالعه عادی نیست.</div>`;
+            document.getElementById("reader-paper-surface").innerHTML = `<div class="rounded-2xl bg-terracotta/15 border border-terracotta/40 p-6 text-center text-sm text-red-900">این مقاله حذف شده است و تا زمان بازیابی توسط مدیر سامانه قابل مطالعه نیست.</div>`;
             return;
         }
 
@@ -115,18 +114,16 @@
         document.getElementById("reader-title").textContent = art.title;
         document.getElementById("reader-authors").textContent = `${(art.authors || []).join("، ")} · ${art.year} · ${art.journal}`;
 
-        // File version selector (BR-36 / BR-37)
         const files = db.articleFiles.filter(f => f.articleId === art.id).sort((a, b) => b.versionNumber - a.versionNumber);
         const verSel = document.getElementById("reader-version-select");
         if (!selectedFileId || !files.some(f => f.id === selectedFileId)) {
             selectedFileId = art.currentFileVersionId || files[0]?.id || null;
         }
-        verSel.innerHTML = files.map(f => `<option value="${f.id}">نسخه ${f.versionNumber} — ${PajuviaUI.escapeHtml(f.fileName)}</option>`).join("");
+        verSel.innerHTML = files.map(f => `<option value="${f.id}">نسخه ${f.versionNumber} - ${PajuviaUI.escapeHtml(f.fileName)}</option>`).join("");
         if (selectedFileId) verSel.value = selectedFileId;
 
         const currentFile = files.find(f => f.id === selectedFileId) || files[0];
 
-        // Reading status chevrons (FR-20, FR-22)
         const ua = user ? PajuviaStore.getUserReadingRecord(art.id, user.id) : null;
         const activeStatus = ua ? ua.readingStatus : null;
         document.querySelectorAll("[data-status-btn]").forEach(btn => {
@@ -140,7 +137,6 @@
             document.getElementById("reader-bookmark-section").value = ua.lastSectionHeading || "";
         }
 
-        // Annotations: own private annotations (BR-35) + explicitly shared annotations (FR-30 / FR-31)
         const myAllAnns = user
             ? db.textAnnotations
                 .filter(a => a.articleId === art.id && a.authorUserId === user.id)
@@ -175,7 +171,6 @@
                 matchedAnns.push(ann);
                 return;
             }
-            // BR-37: Check exact paragraph + exact text at exact offsets; NEVER guess!
             let exactMatch = false;
             for (const sec of currentFile.fullTextSections || []) {
                 const para = (sec.paragraphs || []).find(p => p.id === ann.paragraphId);
@@ -188,7 +183,6 @@
             else unresolvedAnns.push(ann);
         });
 
-        // Render Paper Sections
         const paper = document.getElementById("reader-paper-surface");
         if (!currentFile || !(currentFile.fullTextSections || []).length) {
             paper.innerHTML = `<p class="text-sm text-ink/60">متن ساختاریافته‌ای برای این نسخه فایل ثبت نشده است.</p>`;
@@ -213,7 +207,6 @@
             `;
         }
 
-        // Render Unresolved Version Mismatches (BR-37)
         const unresBox = document.getElementById("reader-unresolved-box");
         const unresList = document.getElementById("reader-unresolved-list");
         if (unresolvedAnns.length > 0) {
@@ -232,7 +225,6 @@
             unresBox.classList.add("hidden");
         }
 
-        // Render Matched Annotations Sidebar (FR-60)
         document.getElementById("reader-ann-count").textContent = matchedAnns.length;
         const annList = document.getElementById("reader-annotations-list");
         if (!user) {
@@ -298,7 +290,7 @@
             const db = PajuviaStore.getState();
             const f = db.articleFiles.find(x => x.id === selectedFileId);
             if (!f) return;
-            PajuviaUI.showToast(`ارائه کنترل‌شده فایل (${f.fileName}) — دانلود در فاز ۳ از مسیر کنترل دسترسی سرور انجام می‌شود (NFR-04 / FR-41).`, "info");
+            PajuviaUI.showToast(`فایل انتخابی: ${f.fileName}`, "info");
         });
 
         document.querySelectorAll("[data-status-btn]").forEach(btn => {
@@ -328,7 +320,7 @@
             if (!srv.ok) return PajuviaUI.showToast(srv.error, "error");
             const res = PajuviaStore.updateReadingStatus(currentArticleId, status, page, sec, true);
             if (!res.ok) return PajuviaUI.showToast(res.error, "error");
-            PajuviaUI.showToast("موقعیت و بخش مطالعه‌شده ثبت شد (FR-54 / BR-51).", "success");
+            PajuviaUI.showToast("موقعیت و بخش مطالعه‌شده ثبت شد.", "success");
             render(db);
         });
 
@@ -369,7 +361,7 @@
             document.getElementById("reader-selection-preview").textContent = "بخشی از متن مقاله زیر را با موس انتخاب کنید...";
             composeBox.classList.add("hidden");
             noteInput.value = "";
-            PajuviaUI.showToast("حاشیه‌نویسی دقیق روی متن ثبت شد (FR-59).", "success");
+            PajuviaUI.showToast("حاشیه‌نویسی روی متن ثبت شد.", "success");
             render(PajuviaStore.getState());
         }
 

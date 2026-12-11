@@ -31,7 +31,7 @@ public static partial class PajuviaServerValidator
         {
             return (true, uri.AbsoluteUri, null);
         }
-        return (false, null, "آدرس لینک خارجی در بررسی سرور باید فقط با پروتکل معتبر http:// یا https:// باشد (BR-49).");
+        return (false, null, "آدرس لینک خارجی باید فقط با پروتکل http:// یا https:// باشد.");
     }
 
     public static async Task<(bool Ok, string? Error)> ValidateUploadedFileAsync(IFormFile file)
@@ -40,10 +40,10 @@ public static partial class PajuviaServerValidator
             return (false, "نام فایل نامعتبر است.");
 
         if (file.Length <= 0)
-            return (false, "فایل خالی قابل ثبت نیست (FR-40).");
+            return (false, "فایل خالی قابل ثبت نیست.");
 
         if (file.Length > MaxFileBytes)
-            return (false, "حجم فایل از حداکثر مجاز (۱۰ مگابایت) بیشتر است (FR-40).");
+            return (false, "حجم فایل از حداکثر مجاز (۱۰ مگابایت) بیشتر است.");
 
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (!AllowedExtensions.Contains(ext))
@@ -65,7 +65,7 @@ public static partial class PajuviaServerValidator
         };
 
         if (!magicValid)
-            return (false, $"محتوای باینری فایل با پسوند {ext} مطابقت ندارد — بررسی امضای باینری سرور (BR-33 / FR-40).");
+            return (false, $"محتوای باینری فایل با پسوند {ext} مطابقت ندارد.");
 
         return (true, null);
     }

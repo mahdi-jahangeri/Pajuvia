@@ -48,7 +48,7 @@
                         <h2 class="text-base font-bold text-ink leading-snug">${PajuviaUI.escapeHtml(art.title)}</h2>
                         <p class="text-xs text-ink/65">${PajuviaUI.escapeHtml((art.authors || []).join("، "))} · ${art.year}</p>
                         <p class="text-xs bg-white/80 rounded-xl border border-ink/10 px-3 py-2 text-ink/80">
-                            موقعیت ثبت‌شده: صفحه ${ua.lastPageNumber} — ${PajuviaUI.escapeHtml(ua.lastSectionHeading)}
+                            موقعیت ثبت‌شده: صفحه ${ua.lastPageNumber} · ${PajuviaUI.escapeHtml(ua.lastSectionHeading)}
                         </p>
                     </div>
 

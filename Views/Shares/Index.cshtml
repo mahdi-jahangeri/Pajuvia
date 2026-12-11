@@ -4,16 +4,15 @@
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
     <div class="border-b border-ink/10 pb-4">
-        <span class="text-xs uppercase tracking-wider text-ink/55">FR-28..35 · BR-22..32 · BR-38</span>
+        <span class="text-xs uppercase tracking-wider text-ink/55">همکاری علمی</span>
         <h1 class="text-2xl sm:text-3xl font-bold text-ink mt-1">اشتراک‌گذاری کنترل‌شده، مجوزهای انتخابی و نظرات</h1>
-        <p class="text-xs sm:text-sm text-ink/70 mt-1">اشتراک‌گذاری مقاله به معنی اشتراک خودکار خلاصه، یادداشت یا حاشیه‌نویسی نیست (BR-22)؛ هر مورد خصوصی نیازمند انتخاب صریح مالک است (BR-23).</p>
+        <p class="text-xs sm:text-sm text-ink/70 mt-1">اشتراک‌گذاری مقاله به معنی اشتراک خودکار خلاصه، یادداشت یا حاشیه‌نویسی نیست؛ هر مورد خصوصی نیازمند انتخاب صریح مالک است.</p>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Create Share & Outgoing Shares -->
         <div class="lg:col-span-6 space-y-5">
             <form id="share-create-form" class="bg-white rounded-3xl border border-ink/10 p-5 sm:p-6 space-y-4 shadow-xs">
-                <h2 class="text-lg font-bold text-ink">ایجاد اشتراک جدید (FR-28 / FR-29)</h2>
+                <h2 class="text-lg font-bold text-ink">ایجاد اشتراک جدید</h2>
 
                 <div>
                     <label for="share-article" class="block text-xs font-medium text-ink mb-1">انتخاب مقاله فعال</label>
@@ -22,11 +21,11 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="share-recipient" class="block text-xs font-medium text-ink mb-1">کاربر گیرنده (BR-25: به جز خودتان)</label>
+                        <label for="share-recipient" class="block text-xs font-medium text-ink mb-1">کاربر گیرنده</label>
                         <select id="share-recipient" class="w-full rounded-full border border-ink/15 bg-paper/50 px-4 py-2 text-sm"></select>
                     </div>
                     <div>
-                        <label for="share-permission" class="block text-xs font-medium text-ink mb-1">سطح دسترسی (BR-27)</label>
+                        <label for="share-permission" class="block text-xs font-medium text-ink mb-1">سطح دسترسی</label>
                         <select id="share-permission" class="w-full rounded-full border border-ink/15 bg-paper/50 px-4 py-2 text-sm">
                             <option value="ViewOnly">فقط مشاهده</option>
                             <option value="ViewAndComment">مشاهده و ثبت نظر</option>
@@ -41,24 +40,22 @@
             </form>
 
             <div class="space-y-3">
-                <h2 class="text-base font-bold text-ink">اشتراک‌های ارسال‌شده توسط شما (و مجوز محتوای خصوصی FR-30)</h2>
+                <h2 class="text-base font-bold text-ink">اشتراک‌های ارسال‌شده و مجوز محتوای خصوصی</h2>
                 <div id="outgoing-shares-list" class="space-y-3"></div>
             </div>
         </div>
 
-        <!-- Incoming Shares & Comments -->
         <div class="lg:col-span-6 space-y-5">
             <div class="paper-card rounded-3xl p-5 sm:p-6 space-y-4">
                 <div>
-                    <h2 class="text-lg font-bold text-ink">موارد به اشتراک گذاشته شده با شما (FR-31)</h2>
-                    <p class="text-xs text-ink/70 mt-0.5">فقط اقلامی که مالک صراحتاً اجازه داده است قابل مشاهده‌اند (BR-28).</p>
+                    <h2 class="text-lg font-bold text-ink">موارد به اشتراک گذاشته شده با شما</h2>
+                    <p class="text-xs text-ink/70 mt-0.5">فقط اقلامی که مالک صراحتاً اجازه داده است قابل مشاهده‌اند.</p>
                 </div>
                 <div id="incoming-shares-list" class="space-y-4"></div>
             </div>
 
-            <!-- Comments & Structured Feedback (FR-33, FR-34, FR-35, BR-31) -->
             <div class="bg-white rounded-3xl border border-ink/10 p-5 sm:p-6 space-y-4 shadow-xs">
-                <h2 class="text-lg font-bold text-ink">ثبت نظر و بازخورد ساختاریافته (FR-33..35)</h2>
+                <h2 class="text-lg font-bold text-ink">ثبت نظر و بازخورد ساختاریافته</h2>
 
                 <form id="comment-form" class="space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -67,7 +64,7 @@
                             <select id="com-article" class="w-full rounded-2xl border border-ink/15 bg-paper/50 px-3.5 py-2 text-xs sm:text-sm truncate"></select>
                         </div>
                         <div>
-                            <label for="com-target-type" class="block text-xs font-medium text-ink mb-1">هدف نظر (FR-33 / FR-35)</label>
+                            <label for="com-target-type" class="block text-xs font-medium text-ink mb-1">هدف نظر</label>
                             <select id="com-target-type" class="w-full rounded-2xl border border-ink/15 bg-paper/50 px-3.5 py-2 text-xs sm:text-sm">
                                 <option value="Article">کل مقاله</option>
                                 <option value="Section">بخش مشخص مقاله</option>
@@ -95,14 +92,14 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="inline-flex items-center gap-2 text-xs text-ink/75 cursor-pointer">
                             <input id="com-structured" type="checkbox" />
-                            <span>علامت‌گذاری به‌عنوان بازخورد ساختاریافته (FR-35)</span>
+                            <span>علامت‌گذاری به‌عنوان بازخورد ساختاریافته</span>
                         </label>
                         <button type="submit" class="px-5 py-2 rounded-full bg-gold border border-amber-700/20 text-ink text-xs font-semibold cursor-pointer">ارسال نظر</button>
                     </div>
                 </form>
 
                 <div class="pt-3 border-t border-ink/10 space-y-2.5">
-                    <h3 class="text-xs font-bold text-ink/75">نظرات ثبت‌شده (نظرات قبلی پس از لغو اشتراک محفوظ می‌مانند — BR-31)</h3>
+                    <h3 class="text-xs font-bold text-ink/75">نظرات ثبت‌شده</h3>
                     <div id="comments-list" class="space-y-2.5 max-h-80 overflow-y-auto thin-scroll"></div>
                 </div>
             </div>

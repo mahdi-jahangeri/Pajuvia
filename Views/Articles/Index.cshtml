@@ -3,12 +3,11 @@
 }
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
-    <!-- Top Header & Action Bar -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-ink/10 pb-5">
         <div>
-            <span class="text-xs uppercase tracking-wider text-ink/55">FR-12 · FR-15..18 · FR-52</span>
+            <span class="text-xs uppercase tracking-wider text-ink/55">مدیریت منابع</span>
             <h1 class="text-2xl sm:text-4xl font-bold text-ink mt-1">کتابخانه متمرکز مقالات</h1>
-            <p class="text-xs sm:text-sm text-ink/70 mt-1">مقالات فعال عمومی کتابخانه را جست‌وجو و فیلتر کنید؛ با انتخاب هر ردیف پیش‌نمایش آن در کنار صفحه باز می‌شود.</p>
+            <p class="text-xs sm:text-sm text-ink/70 mt-1">مقالات فعال کتابخانه را جست‌وجو و فیلتر کنید؛ با انتخاب هر ردیف پیش‌نمایش آن در کنار صفحه باز می‌شود.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <a asp-controller="Articles" asp-action="Create" class="px-4 py-2 rounded-full bg-ink text-cream text-xs sm:text-sm font-medium hover:opacity-90">+ ثبت مقاله جدید / DOI</a>
@@ -16,7 +15,6 @@
         </div>
     </div>
 
-    <!-- Search & Multi-Criteria Filter Bar -->
     <div class="bg-white rounded-3xl border border-ink/10 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
         <div class="lg:col-span-5">
             <label for="lib-search" class="block text-xs font-medium text-ink/75 mb-1">جست‌وجو (عنوان، نویسنده، DOI یا نشریه)</label>
@@ -46,20 +44,15 @@
         </div>
     </div>
 
-    <!-- Split List-Preview Layout (Inspired by Runner-Up Split Design) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left/Right Hairline List -->
         <div class="lg:col-span-6 bg-white rounded-3xl border border-ink/10 overflow-hidden">
             <div class="px-5 py-3.5 bg-paper/70 border-b border-ink/10 flex items-center justify-between text-xs text-ink/70">
                 <span>فهرست مقالات فعال (<span id="lib-count">0</span>)</span>
-                <span>مقالات حذف‌نرم‌شده از این فهرست خارج می‌شوند (BR-12)</span>
+                <span>فقط مقالات فعال نمایش داده می‌شوند</span>
             </div>
-            <div id="lib-list" class="divide-y divide-ink/10 max-h-[640px] overflow-y-auto thin-scroll">
-                <!-- Populated by articles.js -->
-            </div>
+            <div id="lib-list" class="divide-y divide-ink/10 max-h-[640px] overflow-y-auto thin-scroll"></div>
         </div>
 
-        <!-- Preview & Actions Panel -->
         <div class="lg:col-span-6 lg:sticky lg:top-20">
             <div id="lib-preview" class="paper-card paper-dots rounded-3xl p-6 sm:p-7 min-h-[420px] flex flex-col justify-between">
                 <p class="text-sm text-ink/55 text-center my-auto">یک مقاله را از فهرست انتخاب کنید تا جزئیات کتابشناختی، برچسب‌ها و گزینه‌های مطالعه نمایش داده شود.</p>

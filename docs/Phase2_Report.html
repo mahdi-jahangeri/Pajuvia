@@ -26,7 +26,6 @@
       padding: 0;
     }
 
-    /* Simple Word-like cover page matching the user's attached draft */
     .cover {
       min-height: 245mm;
       display: flex;
@@ -147,7 +146,6 @@
       font-weight: 700;
     }
 
-    /* Clean Bidi isolation so technical paths, hex colors, and FR/BR codes never reverse or split at hyphens in RTL */
     .ltr, code {
       direction: ltr;
       unicode-bidi: isolate;
@@ -179,12 +177,11 @@
 </head>
 <body>
 
-  <!-- Cover Page (Plain simple format matching user's Word template) -->
   <section class="cover">
     <div class="cover-top">
       <div class="basmala">به نام خدا</div>
       <h1>سامانه <span class="ltr">Pajuvia</span> | پژوویا</h1>
-      <p class="subtitle">مستند پیاده‌سازی فاز دوم پروژه توسعه وب — طراحی و پیاده‌سازی رابط کاربری (<span class="ltr">Frontend</span>)</p>
+      <p class="subtitle">مستند پیاده‌سازی فاز دوم پروژه طراحی وب - طراحی و پیاده‌سازی رابط کاربری (<span class="ltr">Frontend</span>)</p>
       <p style="font-size: 10pt; color: #333333; margin: 0;">گزارش صفحات، ساختار ناوبری، قرارداد داده‌های <span class="ltr">JSON</span>، نگاشت با نیازمندی‌های فاز اول و راهنمای مخزن <span class="ltr">Git</span></p>
       <p class="author">محمد مهدی جهانگیری | 4011403202</p>
     </div>
@@ -194,11 +191,11 @@
         <tbody>
           <tr>
             <th style="width: 30%;">عنوان کامل پروژه</th>
-            <td><span class="ltr">Pajuvia</span> | پژوویا — سامانه مدیریت، مطالعه، خلاصه‌نویسی، حاشیه‌نویسی و ارزیابی انتقادی مقالات علمی</td>
+            <td><span class="ltr">Pajuvia</span> | پژوویا: سامانه مدیریت، مطالعه، خلاصه‌نویسی، حاشیه‌نویسی و ارزیابی انتقادی مقالات علمی</td>
           </tr>
           <tr>
             <th>فناوری‌های رابط کاربری</th>
-            <td><span class="ltr">ASP.NET Core MVC (.NET 9)</span>، <span class="ltr">Razor Views (.cshtml)</span>، <span class="ltr">HTML5</span>، <span class="ltr">CSS3</span>، <span class="ltr">Tailwind CSS v4</span>، <span class="ltr">Vanilla JavaScript</span>، <span class="ltr">Mock JSON</span> و لایه اعتبارسنجی سمت سرور</td>
+            <td><span class="ltr">ASP.NET Core MVC (.NET 9)</span>، <span class="ltr">Razor Views (.cshtml)</span>، <span class="ltr">HTML5</span>، <span class="ltr">CSS3</span>، <span class="ltr">Tailwind CSS v4</span>، <span class="ltr">Vanilla JavaScript</span>، فایل‌های <span class="ltr">JSON</span> و لایه اعتبارسنجی سمت سرور</td>
           </tr>
           <tr>
             <th>لینک مخزن <span class="ltr">Git</span></th>
@@ -213,16 +210,14 @@
     </div>
   </section>
 
-  <!-- Section 1 -->
   <h2>۱. فناوری‌ها، ابزارها و تصمیم‌های طراحی رابط کاربری</h2>
   <ul>
     <li><strong>معماری فرانت‌اند و اعتبارسنجی ترکیبی دولایه:</strong> استفاده از <span class="ltr">ASP.NET Core MVC Views (.cshtml)</span> همراه با لایه‌اوت مشترک <span class="ltr">Views/Shared/_Layout.cshtml</span> و ۹ کنترلر <span class="ltr">MVC</span> در پوشه <span class="ltr">Controllers/</span>. افزون بر اعتبارسنجی سمت کلاینت، ۱۶ مدل درخواست در <span class="ltr">Models/ValidationModels.cs</span> (دارای <span class="ltr">DataAnnotations</span> و <span class="ltr">IValidatableObject</span>)، سرویس <span class="ltr">Services/PajuviaServerValidator.cs</span> (بررسی امضای باینری فایل <span class="ltr">Magic Bytes</span>، نرمال‌سازی <span class="ltr">DOI</span> و کنترل پروتکل <span class="ltr">http/https</span>)، محافظ سراسری ضد-<span class="ltr">CSRF</span> (<span class="ltr">AutoValidateAntiforgeryToken</span>) و ۱۶ اکشن <span class="ltr">[HttpPost]</span> با بررسی <span class="ltr">ModelState.IsValid</span> در سمت سرور <span class="ltr">C#</span> فعال‌سازی شده‌اند.</li>
     <li><strong>استایل‌دهی و طراحی بصری:</strong> <span class="ltr">Tailwind CSS v4</span> (کامپایل محلی از <span class="ltr">Styles/app.css</span> به <span class="ltr">wwwroot/css/site.css</span> که نسخه کامپایل‌شده در مخزن موجود است) با پالت کاغذی (<span class="ltr">#f9f8f2</span> کرم، <span class="ltr">#f3f2ef</span> کاغذ، <span class="ltr">#1b1d1e</span> متن) همراه با سوییچر حالت روز و شب (<span class="ltr">Light/Dark</span>) ذخیره‌شده در <span class="ltr">localStorage</span>، فونت فارسی <span class="ltr">Vazirmatn</span> و تایپوگرافی خوانا.</li>
-    <li><strong>تعاملات سمت کاربر و اجرای قواعد کسب‌وکار:</strong> جاوااسکریپت خالص در پوشه <span class="ltr">wwwroot/js/</span> (فایل <span class="ltr">store.js</span> شامل اجرای کامل <span class="ltr">BR-01</span> تا <span class="ltr">BR-52</span> به‌همراه ماژول اختصاصی هر صفحه) روی <span class="ltr">Mock JSON</span> و <span class="ltr">localStorage</span> بدون نیاز به اتصال پایگاه داده در فاز دوم.</li>
+    <li><strong>تعاملات سمت کاربر و اجرای قواعد کسب‌وکار:</strong> جاوااسکریپت خالص در پوشه <span class="ltr">wwwroot/js/</span> (فایل <span class="ltr">store.js</span> شامل اجرای کامل <span class="ltr">BR-01</span> تا <span class="ltr">BR-52</span> به‌همراه ماژول اختصاصی هر صفحه) روی فایل‌های داده <span class="ltr">JSON</span> و <span class="ltr">localStorage</span> بدون نیاز به اتصال پایگاه داده در فاز دوم.</li>
     <li><strong>ملاحظات کاربردپذیری و پرهیز از الگوهای ناسازگار:</strong> در محیط مطالعه مقاله (<span class="ltr">/Articles/Reader/{id}</span>) عمداً از جلوه‌های نمایشی سه‌بعدی (مانند کتاب ورق‌خور یا چیدمان‌های اسکرول طولانی) استفاده نشده است تا انتخاب دقیق متن توسط مرورگر (<span class="ltr">window.getSelection()</span>) برای هایلایت، زیرخط و یادداشت متصل به پاراگراف و نسخه فایل (<span class="ltr">FR-56</span> تا <span class="ltr">FR-59</span>) بدون اختلال و خطا عمل کند.</li>
   </ul>
 
-  <!-- Section 2 -->
   <h2>۲. شناسایی و شرح صفحات اصلی و ساختار ناوبری سامانه</h2>
   <p>مطابق قانون کسب‌وکار <span class="ltr">BR-01</span> و سناریوی ۱ سند فاز اول، ورود به سامانه اجباری است؛ بنابراین در اولین مراجعه، کاربر مهمان به صفحه ورود و ثبت‌نام (<span class="ltr">/Account/Auth</span>) هدایت می‌شود و پس از احراز هویت به بخش مجاز (داشبورد پژوهشگر در <span class="ltr">/</span> یا پنل مدیر در <span class="ltr">/Admin</span>) منتقل می‌گردد. ناوبری سامانه در <span class="ltr">_Layout.cshtml</span> شامل منوی ثابت بالای صفحه (با پنهان‌شدن در اسکرول پایین و نمایش مجدد در اسکرول بالا)، نشانگر صفحه فعال فعلی، منوی واکنش‌گرا در موبایل و تبلت، تغییر کاربر (پژوهشگر و مدیر سامانه)، تغییر تم شب/روز، بازنشانی داده‌های نمونه <span class="ltr">JSON</span> و فوتر یکپارچه با دسترسی به تمام بخش‌ها است.</p>
 
@@ -263,7 +258,7 @@
         <td>ثبت یا ویرایش مقاله همراه با استعلام <span class="ltr">Crossref</span> و ورود دستی</td>
         <td>پژوهشگر، مدیر سامانه (<span class="ltr">BR-08</span>)</td>
         <td>پیشنهاد فراداده <span class="ltr">Crossref</span>، فیلدهای کتابشناختی، وضعیت تکراری <span class="ltr">DOI</span> و فایل پیوست</td>
-        <td>استعلام <span class="ltr">DOI</span> از <span class="ltr">Mock Crossref</span>، تأیید صریح پژوهشگر پیش از انتقال به فرم (<span class="ltr">FR-63</span>)، شبیه‌سازی خطای <span class="ltr">API</span> با حفظ ورود دستی (<span class="ltr">BR-41</span>)، کنترل یکتایی <span class="ltr">DOI</span> (<span class="ltr">BR-10</span>) و اعتبارسنجی فایل (<span class="ltr">FR-40</span>)</td>
+        <td>استعلام <span class="ltr">DOI</span> از فایل نمونه <span class="ltr">Crossref</span>، تأیید صریح پژوهشگر پیش از انتقال به فرم (<span class="ltr">FR-63</span>)، شبیه‌سازی خطای <span class="ltr">API</span> با حفظ ورود دستی (<span class="ltr">BR-41</span>)، کنترل یکتایی <span class="ltr">DOI</span> (<span class="ltr">BR-10</span>) و اعتبارسنجی فایل (<span class="ltr">FR-40</span>)</td>
       </tr>
       <tr>
         <td><strong>جست‌وجوی <span class="ltr">OpenAlex</span></strong><br /><span class="ltr">/ExternalSearch</span></td>
@@ -317,9 +312,8 @@
     </tbody>
   </table>
 
-  <!-- Section 3 -->
-  <h2>۳. ساختار نهایی و قفل‌شده داده‌های <span class="ltr">JSON</span></h2>
-  <p>قالب نهایی <span class="ltr">JSON</span> پروژه در فایل <span class="ltr">wwwroot/data/schema.json</span> (بر اساس <span class="ltr">Draft 2020-12</span>) و فایل داده نمونه <span class="ltr">wwwroot/data/pajuvia-db.json</span> نهایی و قفل شده است و تمام ۱۹ موجودیت جدول طراحی داده سند فاز اول را به‌همراه کلید <span class="ltr">notifications</span> (برای اجرای <span class="ltr">FR-55</span>) و فایل‌های شبیه‌سازی <span class="ltr">API</span> خارجی در بر می‌گیرد:</p>
+  <h2>۳. ساختار داده‌های <span class="ltr">JSON</span></h2>
+  <p>قالب داده‌های <span class="ltr">JSON</span> پروژه در فایل <span class="ltr">wwwroot/data/schema.json</span> (بر اساس <span class="ltr">Draft 2020-12</span>) و فایل داده نمونه <span class="ltr">wwwroot/data/pajuvia-db.json</span> تعریف شده است و تمام ۱۹ موجودیت جدول طراحی داده سند فاز اول را به‌همراه کلید <span class="ltr">notifications</span> (برای اجرای <span class="ltr">FR-55</span>) و فایل‌های نمونه <span class="ltr">API</span> خارجی در بر می‌گیرد:</p>
 
   <table>
     <thead>
@@ -348,7 +342,6 @@
     </tbody>
   </table>
 
-  <!-- Section 4 -->
   <h2>۴. جدول ارتباط طراحی صفحات با نیازمندی‌های فاز اول (<span class="ltr">FR</span> و <span class="ltr">Use Case</span>)</h2>
   <table>
     <thead>
@@ -431,12 +424,11 @@
 
   <h3>نیازمندی‌هایی که در فاز دوم (<span class="ltr">Frontend</span>) به صفحه مستقل نیاز ندارند:</h3>
   <ul>
-    <li><strong><span class="ltr">FR-46</span> تا <span class="ltr">FR-49</span> (ذخیره اطلاعات کاربران، مقالات، خلاصه‌ها، یادداشت‌ها، اشتراک‌ها، مجوزها و نظرات در پایگاه داده):</strong> مطابق دستورالعمل فاز دوم، تمرکز این فاز صرفاً بر رابط کاربری است و نیازی به اتصال پایگاه داده (<span class="ltr">SQL Server / EF Core</span>) نیست؛ داده‌ها در این مرحله با <span class="ltr">Mock JSON</span> و <span class="ltr">localStorage</span> مدیریت می‌شوند تا در فازهای بعدی روی پایگاه داده ذخیره شوند.</li>
+    <li><strong><span class="ltr">FR-46</span> تا <span class="ltr">FR-49</span> (ذخیره اطلاعات کاربران، مقالات، خلاصه‌ها، یادداشت‌ها، اشتراک‌ها، مجوزها و نظرات در پایگاه داده):</strong> مطابق دستورالعمل فاز دوم، تمرکز این فاز صرفاً بر رابط کاربری است و نیازی به اتصال پایگاه داده (<span class="ltr">SQL Server / EF Core</span>) نیست؛ داده‌ها در این مرحله با فایل‌های <span class="ltr">JSON</span> و <span class="ltr">localStorage</span> مدیریت می‌شوند تا در فازهای بعدی روی پایگاه داده ذخیره شوند.</li>
     <li><strong><span class="ltr">FR-51</span> (حفظ سوابق نظرات و فعالیت‌های مرتبط در پایگاه داده):</strong> در فاز دوم حفظ نظرات پس از لغو اشتراک (<span class="ltr">BR-31</span>) و ثبت رویدادها در آرایه‌های <span class="ltr">comments</span> و <span class="ltr">activityLogs</span> فایل <span class="ltr">JSON</span> پیاده‌سازی شده و ماندگاری دائمی آن در لایه ذخیره فازهای بعدی انجام می‌شود.</li>
     <li><strong><span class="ltr">FR-05</span> و <span class="ltr">BR-44</span> (کنترل و اعتبارسنجی سمت سرور):</strong> علاوه بر کنترل کلاینتی در محیط بدون پایگاه داده، لایه اعتبارسنجی سمت سرور (<span class="ltr">ValidationModels.cs</span>، بررسی <span class="ltr">ModelState.IsValid</span>، توکن ضد-<span class="ltr">CSRF</span> و کنترل باینری <span class="ltr">Magic Bytes</span> در کنترلرهای <span class="ltr">[HttpPost]</span>) پیش از ثبت در <span class="ltr">localStorage</span> اجرا می‌شود و کنترل نهایی نشست و پایگاه داده در فاز بک‌اند تکمیل خواهد شد.</li>
   </ul>
 
-  <!-- Section 5: Supplemental items vs original Phase 1 -->
   <h2>۵. موارد تکمیلی و گزارش‌های افزوده‌شده نسبت به مستند فاز اول</h2>
   <p>در نسخه اولیه سند فاز اول، هسته نیازمندی‌ها (<span class="ltr">FR-01</span> تا <span class="ltr">FR-65</span>)، قواعد (<span class="ltr">BR-01</span> تا <span class="ltr">BR-44</span>)، ۱۹ موجودیت جدول داده و ۴ گزارش مدیریتی (<span class="ltr">FR-42..45</span>) تعریف شده بودند. در پیاده‌سازی فاز دوم، برای پوشش کامل‌تر ممیزی اختیار مدیر، سلامت فایل‌ها، پایداری <span class="ltr">API</span>های خارجی و اعتبارسنجی سمت سرور، موارد زیر به‌عنوان تکمیل اجزای موجود اضافه شده‌اند:</p>
 
@@ -503,7 +495,7 @@
       <tr>
         <td>اصلاح <span class="ltr">BR-05</span> و <span class="ltr">FR-73</span></td>
         <td>برخلاف محدودیت اولیه <span class="ltr">BR-05</span>، مدیر سامانه اکنون اختیار کامل در تمام بخش‌ها و نیز امکان مشاهده، ویرایش و حذف نظارتی خلاصه، یادداشت، حاشیه‌نویسی و نظر کاربران در <span class="ltr">/Admin</span> را دارد؛ مشروط به ثبت اجباری دلیل ممیزی (<span class="ltr">AuditReason</span>). جداول آماری <span class="ltr">RPT-01..04</span> همچنان متن خصوصی چاپ نمی‌کنند.</td>
-        <td>اعمال تصمیم جدید مدیریتی روی <span class="ltr">BR-05</span> و <span class="ltr">FR-05</span> با حفظ شفافیت <span class="ltr">ActivityLog</span> (صفحه ۱۸)</td>
+        <td>اعمال دسترسی کامل نظارتی مدیر روی <span class="ltr">BR-05</span> و <span class="ltr">FR-05</span> با حفظ شفافیت <span class="ltr">ActivityLog</span> (صفحه ۱۸)</td>
       </tr>
       <tr>
         <td><span class="ltr">FR-66</span>، <span class="ltr">FR-67</span></td>
@@ -538,7 +530,7 @@
       <tr>
         <td>فنی فاز ۲: اعتبارسنجی سرور، <span class="ltr">notifications</span> و حالت شب</td>
         <td>افزودن <span class="ltr">Models/ValidationModels.cs</span> و <span class="ltr">Services/PajuviaServerValidator.cs</span> با ۱۶ مدل/اکشن <span class="ltr">[HttpPost]</span> و بررسی باینری فایل؛ افزودن آرایه <span class="ltr">notifications</span> در <span class="ltr">schema.json</span>؛ و سوییچر تم شب/روز و ابزار تست نقش.</td>
-        <td>تحقق عملی <span class="ltr">BR-44</span> و <span class="ltr">NFR-01/03/04</span>؛ پشتیبانی داده‌ای <span class="ltr">FR-55</span> که در جدول ۱۹ موجودیت صفحه ۱۷–۱۸ جا افتاده بود؛ و <span class="ltr">NFR-08/10</span></td>
+        <td>تحقق عملی <span class="ltr">BR-44</span> و <span class="ltr">NFR-01/03/04</span>؛ پشتیبانی داده‌ای <span class="ltr">FR-55</span> که در جدول ۱۹ موجودیت صفحه ۱۷ تا ۱۸ جا افتاده بود؛ و <span class="ltr">NFR-08/10</span></td>
       </tr>
     </tbody>
   </table>
